@@ -316,3 +316,32 @@ export const UNIT_LABEL: Record<Unit, string> = {
 export const CATEGORIES: ProductCategory[] = [
   "MILK", "CURD", "PANEER", "GHEE", "BUTTER", "BUTTERMILK", "EGGS", "CHICKEN", "VEGETABLES", "OTHER",
 ];
+
+export const CATEGORY_ICON: Record<ProductCategory, string> = {
+  MILK: "🥛",
+  CURD: "🥣",
+  PANEER: "🧀",
+  GHEE: "🫕",
+  BUTTER: "🧈",
+  BUTTERMILK: "🥤",
+  KHOVA: "🍮",
+  CHEESE: "🧀",
+  SWEETS: "🍬",
+  EGGS: "🥚",
+  CHICKEN: "🍗",
+  VEGETABLES: "🥬",
+  OTHER: "🧺",
+};
+
+export interface PromoBanner {
+  id: number;
+  title: string;
+  subtitle?: string;
+  badge?: string;
+  ctaText?: string;
+  targetProviderId?: number | null;
+  imageUrl?: string;
+  bgColor?: string;
+  displayOrder: number;
+  active: boolean;
+}

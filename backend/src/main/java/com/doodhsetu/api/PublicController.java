@@ -2,6 +2,8 @@ package com.doodhsetu.api;
 
 import com.doodhsetu.api.Dto.*;
 import com.doodhsetu.domain.Enums.ProductCategory;
+import com.doodhsetu.domain.PromoBanner;
+import com.doodhsetu.repo.PromoBannerRepository;
 import com.doodhsetu.service.ProviderService;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,9 +16,16 @@ import java.util.List;
 public class PublicController {
 
     private final ProviderService providers;
+    private final PromoBannerRepository banners;
 
-    public PublicController(ProviderService providers) {
+    public PublicController(ProviderService providers, PromoBannerRepository banners) {
         this.providers = providers;
+        this.banners = banners;
+    }
+
+    @GetMapping("/banners")
+    public List<PromoBanner> banners() {
+        return banners.findByActiveTrueOrderByDisplayOrderAscIdAsc();
     }
 
     @GetMapping("/providers/nearby")

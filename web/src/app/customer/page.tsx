@@ -313,39 +313,67 @@ export default function CustomerPage() {
       )}
 
       {/* CALENDAR */}
-      {tab === "CALENDAR" && (
-        <div className="bg-white rounded-2xl border p-5 space-y-3">
-          <h2 className="font-bold flex items-center gap-2"><Calendar className="w-4 h-4 text-brand-500" /> This Month&apos;s Deliveries</h2>
-          {deliveries.length === 0 ? (
-            <p className="text-sm text-gray-500">No deliveries logged this month.</p>
-          ) : (
-            <div className="divide-y">
-              {deliveries.map((d) => (
-                <div key={d.id} className="py-2.5 flex items-center justify-between text-sm">
-                  <div>
-                    <span className="font-semibold">{d.deliveryDate}</span> · {d.productName} ({d.quantity} {UNIT_LABEL[d.unit]}, {d.slot.toLowerCase()})
-                    <div className="text-xs text-gray-500">{d.providerName}</div>
-                  </div>
-                  <div className="text-right">
-                    <span
-                      className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
-                        d.status === "DELIVERED"
-                          ? "bg-green-100 text-brand-700"
-                          : d.status === "SKIPPED"
-                          ? "bg-red-100 text-red-700"
-                          : "bg-blue-50 text-blue-700"
-                      }`}
-                    >
-                      {d.status}
-                    </span>
-                    <div className="text-xs font-semibold mt-0.5">₹{d.amount}</div>
-                  </div>
-                </div>
-              ))}
+      {tab === "CALENDAR" && (() => {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const firstDow = new Date(year, month, 1).getDay();
+        const byDay: Record<number, DeliveryDto[]> = {};
+        deliveries.forEach((d) => {
+          const dayNum = Number(d.deliveryDate.slice(8, 10));
+          (byDay[dayNum] ||= []).push(d);
+        });
+        const deliveredCount = deliveries.filter((d) => d.status === "DELIVERED").length;
+        const scheduledCount = deliveries.filter((d) => d.status === "SCHEDULED").length;
+        const skippedCount = deliveries.filter((d) => d.status === "SKIPPED").length;
+
+        return (
+          <div className="bg-white rounded-2xl border p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-bold flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-brand-500" />
+                {now.toLocaleString("default", { month: "long", year: "numeric" })} Milk Calendar
+              </h2>
+              <div className="flex gap-3 text-xs font-semibold">
+                <span className="text-brand-700">🟢 Delivered ({deliveredCount})</span>
+                <span className="text-blue-700">🔵 Scheduled ({scheduledCount})</span>
+                <span className="text-red-600">🔴 Skipped ({skippedCount})</span>
+              </div>
             </div>
-          )}
-        </div>
-      )}
+
+            <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-gray-500">
+              {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((w) => <div key={w}>{w}</div>)}
+            </div>
+            <div className="grid grid-cols-7 gap-1.5">
+              {Array.from({ length: firstDow }).map((_, i) => <div key={`e-${i}`} />)}
+              {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
+                const items = byDay[day] || [];
+                const hasDel = items.some((x) => x.status === "DELIVERED");
+                const hasSch = items.some((x) => x.status === "SCHEDULED");
+                const hasSkip = items.some((x) => x.status === "SKIPPED");
+                const cls = hasDel
+                  ? "bg-green-50 border-green-300 text-brand-700"
+                  : hasSch
+                  ? "bg-blue-50 border-blue-200 text-blue-800"
+                  : hasSkip
+                  ? "bg-red-50 border-red-200 text-red-700"
+                  : "bg-gray-50/60 border-gray-100 text-gray-500";
+                return (
+                  <div key={day} className={`rounded-xl border p-1.5 min-h-[58px] text-left ${cls}`}>
+                    <div className="text-xs font-bold">{day}</div>
+                    {items.map((it) => (
+                      <div key={it.id} className="text-[10px] leading-tight truncate">
+                        {it.status === "DELIVERED" ? "🟢" : it.status === "SKIPPED" ? "🔴" : "🔵"} {it.quantity}{UNIT_LABEL[it.unit]}
+                      </div>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* KHATA & BILLS */}
       {tab === "KHATA" && (

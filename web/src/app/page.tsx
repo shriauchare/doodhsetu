@@ -3,14 +3,17 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api, mediaUrl } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
-import { CATEGORIES, ProductCategory, ProviderSummary } from "@/lib/types";
-import { MapPin, Search, Star, CheckCircle2, Navigation, Sparkles } from "lucide-react";
+import { PromoCarousel } from "@/components/PromoCarousel";
+import { CATEGORIES, CATEGORY_ICON, ProductCategory, ProviderSummary } from "@/lib/types";
+import { MapPin, Search, Star, CheckCircle2, Navigation, Sparkles, Calendar, CreditCard, MessageCircle, PauseCircle } from "lucide-react";
 
 const PUNE_DEFAULT = { lat: 18.5204, lng: 73.8567, label: "Pune (Default)" };
 
 export default function HomePage() {
   const { t } = useI18n();
+  const { user } = useAuth();
   const [coords, setCoords] = useState(PUNE_DEFAULT);
   const [radiusKm, setRadiusKm] = useState(25);
   const [category, setCategory] = useState<ProductCategory | "">("");
@@ -59,28 +62,59 @@ export default function HomePage() {
 
   return (
     <div className="space-y-6">
-      {/* Hero */}
-      <section className="rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-brand-700 text-white p-6 sm:p-8 shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/15 px-3 py-1 rounded-full">
-              <MapPin className="w-3.5 h-3.5" /> {coords.label} · within {radiusKm} km
+      {/* Promotional Banner Carousel */}
+      <PromoCarousel />
+
+      {/* 1-Tap Quick Actions for logged-in customers */}
+      {user && (
+        <section className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <Link href="/customer" className="bg-white border border-green-100 rounded-2xl p-3 flex items-center gap-2.5 hover:bg-green-50 transition">
+            <PauseCircle className="w-5 h-5 text-amber-600 shrink-0" />
+            <div>
+              <div className="text-xs font-bold text-gray-900">Pause Tomorrow</div>
+              <div className="text-[11px] text-gray-500">Vacation mode</div>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">{t("brand")} — {t("tagline")}</h1>
-            <p className="text-green-100 text-sm sm:text-base">
-              Daily, weekly, monthly & yearly plans or next-day orders. Digital Khata, UPI/Cash & WhatsApp reminders.
-            </p>
+          </Link>
+          <Link href="/customer" className="bg-white border border-green-100 rounded-2xl p-3 flex items-center gap-2.5 hover:bg-green-50 transition">
+            <Calendar className="w-5 h-5 text-brand-500 shrink-0" />
+            <div>
+              <div className="text-xs font-bold text-gray-900">Milk Calendar</div>
+              <div className="text-[11px] text-gray-500">Monthly deliveries</div>
+            </div>
+          </Link>
+          <Link href="/customer" className="bg-white border border-green-100 rounded-2xl p-3 flex items-center gap-2.5 hover:bg-green-50 transition">
+            <CreditCard className="w-5 h-5 text-skybrand shrink-0" />
+            <div>
+              <div className="text-xs font-bold text-gray-900">Khata & Pay</div>
+              <div className="text-[11px] text-gray-500">Bills & UPI pay</div>
+            </div>
+          </Link>
+          <Link href="/customer" className="bg-white border border-green-100 rounded-2xl p-3 flex items-center gap-2.5 hover:bg-green-50 transition">
+            <MessageCircle className="w-5 h-5 text-emerald-600 shrink-0" />
+            <div>
+              <div className="text-xs font-bold text-gray-900">WhatsApp Bot</div>
+              <div className="text-[11px] text-gray-500">1-tap reminders</div>
+            </div>
+          </Link>
+        </section>
+      )}
+
+      {/* GPS Search Bar */}
+      <section className="rounded-2xl bg-white border border-green-100 p-5 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-semibold text-brand-700 bg-green-50 px-3 py-1.5 rounded-full w-fit">
+            <MapPin className="w-3.5 h-3.5" /> {coords.label} · within {radiusKm} km
           </div>
           <div className="flex flex-wrap gap-2">
             <button
               onClick={useGps}
-              className="inline-flex items-center gap-2 bg-white text-brand-700 font-semibold px-4 py-2.5 rounded-xl hover:bg-green-50 shadow-sm text-sm"
+              className="inline-flex items-center gap-1.5 bg-brand-500 text-white font-semibold px-3.5 py-2 rounded-xl hover:bg-brand-600 text-xs"
             >
-              <Navigation className="w-4 h-4" /> {t("findNearMe")}
+              <Navigation className="w-3.5 h-3.5" /> {t("findNearMe")}
             </button>
             <button
               onClick={() => setCoords(PUNE_DEFAULT)}
-              className="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white font-medium px-3.5 py-2.5 rounded-xl text-sm"
+              className="inline-flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium px-3 py-2 rounded-xl text-xs"
             >
               Pune Demo Area
             </button>
@@ -93,7 +127,7 @@ export default function HomePage() {
             e.preventDefault();
             fetchProviders();
           }}
-          className="mt-5 flex flex-col sm:flex-row gap-2"
+          className="mt-4 flex flex-col sm:flex-row gap-2"
         >
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-3.5" />
@@ -101,13 +135,13 @@ export default function HomePage() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={t("searchPlaceholder")}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-green-300 text-sm"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl text-gray-900 bg-gray-50 border border-gray-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm"
             />
           </div>
           <select
             value={radiusKm}
             onChange={(e) => setRadiusKm(Number(e.target.value))}
-            className="px-3 py-2.5 rounded-xl text-gray-800 bg-white text-sm font-medium"
+            className="px-3 py-2.5 rounded-xl text-gray-800 bg-gray-50 border border-gray-200 text-sm font-medium"
           >
             <option value={5}>Within 5 km</option>
             <option value={10}>Within 10 km</option>
@@ -123,24 +157,26 @@ export default function HomePage() {
         </form>
       </section>
 
-      {/* Category pills */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+      {/* Visual Icon Category Tiles */}
+      <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
         <button
           onClick={() => setCategory("")}
-          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border ${
-            category === "" ? "bg-brand-500 text-white border-brand-500" : "bg-white text-gray-700 border-gray-200 hover:bg-green-50"
+          className={`flex flex-col items-center justify-center min-w-[76px] px-3 py-2.5 rounded-2xl text-xs font-bold border transition ${
+            category === "" ? "bg-brand-500 text-white border-brand-500 shadow-sm" : "bg-white text-gray-700 border-green-100 hover:bg-green-50"
           }`}
         >
+          <span className="text-xl mb-0.5">🌿</span>
           {t("all")}
         </button>
         {CATEGORIES.map((c) => (
           <button
             key={c}
             onClick={() => setCategory(c)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border ${
-              category === c ? "bg-brand-500 text-white border-brand-500" : "bg-white text-gray-700 border-gray-200 hover:bg-green-50"
+            className={`flex flex-col items-center justify-center min-w-[78px] px-3 py-2.5 rounded-2xl text-[11px] font-bold border transition ${
+              category === c ? "bg-brand-500 text-white border-brand-500 shadow-sm" : "bg-white text-gray-700 border-green-100 hover:bg-green-50"
             }`}
           >
+            <span className="text-xl mb-0.5">{CATEGORY_ICON[c]}</span>
             {c}
           </button>
         ))}

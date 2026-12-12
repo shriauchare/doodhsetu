@@ -3,8 +3,10 @@ package com.doodhsetu.api;
 import com.doodhsetu.api.Dto.*;
 import com.doodhsetu.config.Errors;
 import com.doodhsetu.domain.NotificationLog;
+import com.doodhsetu.domain.PromoBanner;
 import com.doodhsetu.domain.Provider;
 import com.doodhsetu.repo.NotificationLogRepository;
+import com.doodhsetu.repo.PromoBannerRepository;
 import com.doodhsetu.repo.ProviderRepository;
 import com.doodhsetu.service.*;
 import org.springframework.data.domain.PageRequest;
@@ -23,15 +25,17 @@ public class AdminController {
     private final ReportService reports;
     private final ProviderRepository providers;
     private final NotificationLogRepository logs;
+    private final PromoBannerRepository banners;
     private final DeliveryService deliveries;
     private final PaymentService payments;
     private final Clock clock;
 
     public AdminController(ReportService reports, ProviderRepository providers, NotificationLogRepository logs,
-                           DeliveryService deliveries, PaymentService payments, Clock clock) {
+                           PromoBannerRepository banners, DeliveryService deliveries, PaymentService payments, Clock clock) {
         this.reports = reports;
         this.providers = providers;
         this.logs = logs;
+        this.banners = banners;
         this.deliveries = deliveries;
         this.payments = payments;
         this.clock = clock;
@@ -85,5 +89,30 @@ public class AdminController {
     @PostMapping("/jobs/send-reminders")
     public Map<String, Object> runReminders() {
         return Map.of("sent", payments.sendAllReminders());
+    }
+
+    // ---- Promotional Banners ----
+    @GetMapping("/banners")
+    public List<PromoBanner> listBanners() {
+        return banners.findAllByOrderByDisplayOrderAscIdAsc();
+    }
+
+    @PostMapping("/banners")
+    public PromoBanner createBanner(@RequestBody PromoBanner b) {
+        b.setId(null);
+        return banners.save(b);
+    }
+
+    @PatchMapping("/banners/{id}")
+    @Transactional
+    public PromoBanner toggleBanner(@PathVariable Long id, @RequestBody Map<String, Object> body) {
+        PromoBanner b = banners.findById(id).orElseThrow(() -> Errors.notFound("Banner"));
+        if (body.containsKey("active")) b.setActive(Boolean.TRUE.equals(body.get("active")));
+        return banners.save(b);
+    }
+
+    @DeleteMapping("/banners/{id}")
+    public void deleteBanner(@PathVariable Long id) {
+        banners.deleteById(id);
     }
 }

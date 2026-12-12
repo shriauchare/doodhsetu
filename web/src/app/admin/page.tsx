@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { api } from "@/lib/api";
+import { api, mediaUrl, uploadImage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { AdminSummary } from "@/lib/types";
-import { Bell, CheckCircle2, Play, Sparkles } from "lucide-react";
+import { AdminSummary, PromoBanner } from "@/lib/types";
+import { Bell, CheckCircle2, Play, Sparkles, Trash2 } from "lucide-react";
 
 interface AdminProviderRow {
   id: number;
@@ -36,17 +36,26 @@ export default function AdminPage() {
   const [summary, setSummary] = useState<AdminSummary | null>(null);
   const [providers, setProviders] = useState<AdminProviderRow[]>([]);
   const [logs, setLogs] = useState<NotifLog[]>([]);
+  const [banners, setBanners] = useState<PromoBanner[]>([]);
+  const [bTitle, setBTitle] = useState("");
+  const [bSub, setBSub] = useState("");
+  const [bBadge, setBBadge] = useState("SPECIAL OFFER");
+  const [bCta, setBCta] = useState("Explore Now");
+  const [bColor, setBColor] = useState("#2E7D32");
+  const [bImg, setBImg] = useState("");
   const [msg, setMsg] = useState("");
 
   const load = async () => {
-    const [s, p, l] = await Promise.all([
+    const [s, p, l, b] = await Promise.all([
       api<AdminSummary>("/api/admin/summary"),
       api<AdminProviderRow[]>("/api/admin/providers"),
       api<NotifLog[]>("/api/admin/notifications"),
+      api<PromoBanner[]>("/api/admin/banners"),
     ]);
     setSummary(s);
     setProviders(p);
     setLogs(l);
+    setBanners(b);
   };
 
   useEffect(() => {
@@ -63,6 +72,37 @@ export default function AdminPage() {
   const runJob = async (path: string, label: string) => {
     const res = await api<Record<string, unknown>>(path, { method: "POST" });
     setMsg(`${label}: ${JSON.stringify(res)}`);
+    load();
+  };
+
+  const addBanner = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await api("/api/admin/banners", {
+      method: "POST",
+      body: JSON.stringify({
+        title: bTitle,
+        subtitle: bSub,
+        badge: bBadge,
+        ctaText: bCta,
+        bgColor: bColor,
+        imageUrl: bImg || undefined,
+        active: true,
+      }),
+    });
+    setBTitle("");
+    setBSub("");
+    setBImg("");
+    setMsg("Promotional banner added!");
+    load();
+  };
+
+  const toggleBanner = async (id: number, active: boolean) => {
+    await api(`/api/admin/banners/${id}`, { method: "PATCH", body: JSON.stringify({ active }) });
+    load();
+  };
+
+  const deleteBanner = async (id: number) => {
+    await api(`/api/admin/banners/${id}`, { method: "DELETE" });
     load();
   };
 
@@ -148,6 +188,47 @@ export default function AdminPage() {
               ))}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <section className="bg-white rounded-2xl border p-5 space-y-4">
+        <h2 className="font-bold text-lg">Promotional Banners ({banners.length})</h2>
+        <form onSubmit={addBanner} className="grid grid-cols-1 md:grid-cols-6 gap-2.5 bg-green-50/50 p-3.5 rounded-xl border border-green-100">
+          <input required value={bTitle} onChange={(e) => setBTitle(e.target.value)} placeholder="Banner Title" className="md:col-span-2 border rounded-xl px-3 py-2 text-xs bg-white" />
+          <input value={bSub} onChange={(e) => setBSub(e.target.value)} placeholder="Subtitle / offer details" className="md:col-span-2 border rounded-xl px-3 py-2 text-xs bg-white" />
+          <input value={bBadge} onChange={(e) => setBBadge(e.target.value)} placeholder="Badge" className="border rounded-xl px-3 py-2 text-xs bg-white" />
+          <div className="flex gap-2">
+            <select value={bColor} onChange={(e) => setBColor(e.target.value)} className="border rounded-xl px-2 py-2 text-xs bg-white">
+              <option value="#2E7D32">Green</option>
+              <option value="#1E88E5">Blue</option>
+              <option value="#B45309">Gold</option>
+              <option value="#7C3AED">Purple</option>
+            </select>
+            <label className="cursor-pointer px-2.5 py-2 rounded-xl border bg-white text-xs font-semibold">
+              {bImg ? "Img ✓" : "Img"}
+              <input type="file" accept="image/*" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setBImg(await uploadImage(f)); }} />
+            </label>
+          </div>
+          <button className="md:col-span-6 py-2 rounded-xl bg-brand-500 text-white text-xs font-semibold">Add Promotional Banner</button>
+        </form>
+        <div className="space-y-2">
+          {banners.map((b) => (
+            <div key={b.id} className="flex items-center justify-between gap-3 p-3 rounded-xl border text-xs">
+              <div className="flex items-center gap-3">
+                {b.imageUrl && <img src={mediaUrl(b.imageUrl)} alt={b.title} className="w-10 h-10 rounded-lg object-cover" />}
+                <div>
+                  <div className="font-bold">{b.title} <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100">{b.badge}</span></div>
+                  <div className="text-gray-500">{b.subtitle}</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button onClick={() => toggleBanner(b.id, !b.active)} className={`px-2.5 py-1 rounded-lg font-semibold ${b.active ? "bg-green-100 text-brand-700" : "bg-gray-100 text-gray-500"}`}>
+                  {b.active ? "Active" : "Hidden"}
+                </button>
+                <button onClick={() => deleteBanner(b.id)} className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg"><Trash2 className="w-4 h-4" /></button>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 

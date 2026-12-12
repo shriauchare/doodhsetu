@@ -34,11 +34,13 @@ public class DemoDataSeeder implements CommandLineRunner {
     private final OrderRequestRepository orders;
     private final DeliveryService deliveries;
     private final ReviewRepository reviews;
+    private final PromoBannerRepository banners;
     private final Clock clock;
 
     public DemoDataSeeder(AppProperties props, UserRepository users, ProviderRepository providers,
                           AnimalRepository animals, ProductRepository products, SubscriptionRepository subs,
-                          OrderRequestRepository orders, DeliveryService deliveries, ReviewRepository reviews, Clock clock) {
+                          OrderRequestRepository orders, DeliveryService deliveries, ReviewRepository reviews,
+                          PromoBannerRepository banners, Clock clock) {
         this.props = props;
         this.users = users;
         this.providers = providers;
@@ -48,6 +50,7 @@ public class DemoDataSeeder implements CommandLineRunner {
         this.orders = orders;
         this.deliveries = deliveries;
         this.reviews = reviews;
+        this.banners = banners;
         this.clock = clock;
     }
 
@@ -57,6 +60,7 @@ public class DemoDataSeeder implements CommandLineRunner {
         if (!props.seedDemoData()) return;
         if (users.count() > 0) {
             backfillDemoPhotos();
+            seedBanners();
             return;
         }
         log.info("Seeding DoodhSetu demo data (Pune)...");
@@ -164,6 +168,7 @@ public class DemoDataSeeder implements CommandLineRunner {
         // Seed reviews
         saveReview(p1, cust1, 5, "Very pure A2 milk, always on time at 6:30 AM!");
         saveReview(p2, cust2, 5, "Thick malai every day, best buffalo milk in Baner.");
+        seedBanners();
         log.info("Demo data ready. Demo OTP = 123456");
     }
 
@@ -252,6 +257,35 @@ public class DemoDataSeeder implements CommandLineRunner {
                 users.save(u);
             }
         }
+    }
+
+    private void seedBanners() {
+        if (banners.count() > 0) return;
+        Long firstProviderId = providers.findAll().stream().map(Provider::getId).findFirst().orElse(null);
+        saveBanner("Save 6% on Monthly A2 Gir Milk!",
+                "Farm-fresh morning delivery straight from verified Pune gaushalas. Pause anytime with 1 tap.",
+                "MONTHLY OFFER", "Explore A2 Milk", firstProviderId, "/uploads/demo/milk.jpg", "#2E7D32", 1);
+        saveBanner("Pure Vedic Bilona Ghee & Fresh Paneer",
+                "Hand-churned desi cow ghee & morning malai paneer. Pre-order by 8 PM for next-day delivery.",
+                "FARM SPECIAL", "Pre-Order Now", firstProviderId, "/uploads/demo/ghee.jpg", "#B45309", 2);
+        saveBanner("Refer a Neighbour, Get 1 Litre Free!",
+                "Share your DoodhSetu referral code with friends in your society & earn free milk credits.",
+                "REFER & EARN", "View My Code", null, "/uploads/demo/eggs.jpg", "#1E88E5", 3);
+    }
+
+    private void saveBanner(String title, String subtitle, String badge, String cta, Long targetProviderId,
+                            String imageUrl, String bgColor, int order) {
+        PromoBanner b = new PromoBanner();
+        b.setTitle(title);
+        b.setSubtitle(subtitle);
+        b.setBadge(badge);
+        b.setCtaText(cta);
+        b.setTargetProviderId(targetProviderId);
+        b.setImageUrl(imageUrl);
+        b.setBgColor(bgColor);
+        b.setDisplayOrder(order);
+        b.setActive(true);
+        banners.save(b);
     }
 
     private static String defaultPhotoFor(ProductCategory cat) {
