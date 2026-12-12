@@ -111,7 +111,7 @@ interface CartItem {
 const CAT_TILES = [
   { key: "", label: "All", icon: "🌿" },
   { key: "MILK", label: "Milk", icon: "🥛" },
-  { key: "GHEE", label: "Ghee", icon: "🫕" },
+  { key: "GHEE", label: "Ghee", icon: "🍯" },
   { key: "PANEER", label: "Paneer", icon: "🧀" },
   { key: "CURD", label: "Curd", icon: "🥣" },
   { key: "EGGS", label: "Eggs", icon: "🥚" },
@@ -458,7 +458,7 @@ export default function App() {
       <StatusBar style="dark" />
       <View style={s.header}>
         <View style={s.brandRow}>
-          <Image source={require("./assets/logo.jpg")} style={s.logo} />
+          <Image source={require("./assets/logo.jpg")} style={s.logo} resizeMode="contain" />
           <View>
             <Text style={s.brandTitle}>DoodhSetu</Text>
             <Text style={s.brandSub}>📍 {coords.label}</Text>
@@ -948,7 +948,7 @@ const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#f7faf7" },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 14, backgroundColor: "#fff", borderBottomWidth: 1, borderColor: "#e6f2e7" },
   brandRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  logo: { width: 40, height: 40, borderRadius: 10 },
+  logo: { width: 44, height: 44, borderRadius: 12, borderWidth: 1.5, borderColor: "#d6f0da", backgroundColor: "#fff" },
   prodImg: { width: 72, height: 72, borderRadius: 12, backgroundColor: "#eef9f0" },
   farmBanner: { width: "100%", height: 135, borderRadius: 12, marginBottom: 10, backgroundColor: "#eef9f0" },
   avatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: "#eef9f0" },

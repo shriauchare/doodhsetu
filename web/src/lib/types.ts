@@ -321,7 +321,7 @@ export const CATEGORY_ICON: Record<ProductCategory, string> = {
   MILK: "🥛",
   CURD: "🥣",
   PANEER: "🧀",
-  GHEE: "🫕",
+  GHEE: "🍯",
   BUTTER: "🧈",
   BUTTERMILK: "🥤",
   KHOVA: "🍮",
