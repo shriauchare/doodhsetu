@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { api } from "@/lib/api";
+import { api, mediaUrl, uploadImage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import {
   AnimalType,
@@ -46,6 +46,8 @@ export default function ProviderPage() {
   const [pCap, setPCap] = useState("50");
   const [pMonthDisc, setPMonthDisc] = useState("5");
   const [pQual, setPQual] = useState("");
+  const [pPhoto, setPPhoto] = useState("");
+  const [uploading, setUploading] = useState(false);
 
   // Add Animal form
   const [aType, setAType] = useState<AnimalType>("COW");
@@ -124,12 +126,45 @@ export default function ProviderPage() {
         dailyCapacity: Number(pCap),
         monthlyDiscountPct: Number(pMonthDisc),
         qualityInfo: pQual,
+        photoUrl: pPhoto || undefined,
       }),
     });
     setPName("");
     setPQual("");
+    setPPhoto("");
     setMsg("Product added!");
     loadAll();
+  };
+
+  const handleNewPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setErr("");
+    try {
+      const url = await uploadImage(file);
+      setPPhoto(url);
+    } catch (ex: unknown) {
+      setErr(ex instanceof Error ? ex.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const changeProductPhoto = async (productId: number, file?: File) => {
+    if (!file) return;
+    setErr("");
+    try {
+      const url = await uploadImage(file);
+      await api(`/api/provider/products/${productId}/photo`, {
+        method: "PATCH",
+        body: JSON.stringify({ photoUrl: url }),
+      });
+      setMsg("Product photo updated!");
+      loadAll();
+    } catch (ex: unknown) {
+      setErr(ex instanceof Error ? ex.message : "Photo update failed");
+    }
   };
 
   const updateStock = async (id: number, current: number) => {
@@ -332,21 +367,38 @@ export default function ProviderPage() {
               <input type="number" value={pMonthDisc} onChange={(e) => setPMonthDisc(e.target.value)} placeholder="Month % off" className="border rounded-xl px-2 py-2 text-xs" />
             </div>
             <input value={pQual} onChange={(e) => setPQual(e.target.value)} placeholder="Quality info (e.g. Fat 5%, A2)" className="w-full border rounded-xl px-3 py-2 text-sm" />
-            <button className="w-full py-2 rounded-xl bg-brand-500 text-white text-sm font-semibold">Add Product</button>
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-gray-600">Product Photo (JPG/PNG, max 5MB)</label>
+              <input type="file" accept="image/*" onChange={handleNewPhoto} className="w-full text-xs" />
+              {uploading && <p className="text-xs text-blue-600">Uploading photo...</p>}
+              {pPhoto && <img src={mediaUrl(pPhoto)} alt="Preview" className="w-20 h-20 rounded-xl object-cover border" />}
+            </div>
+            <button disabled={uploading} className="w-full py-2 rounded-xl bg-brand-500 text-white text-sm font-semibold disabled:opacity-60">Add Product</button>
           </form>
 
           <div className="lg:col-span-2 space-y-3">
             {products.map((p) => (
               <div key={p.id} className="bg-white rounded-2xl border p-4 flex items-center justify-between gap-3">
-                <div>
-                  <div className="font-bold">{p.name} <span className="text-xs font-normal text-gray-500">({p.category})</span></div>
-                  <div className="text-xs text-gray-600">
-                    ₹{p.pricePerUnit} / {UNIT_LABEL[p.unit]} · Daily Stock: <strong>{p.dailyCapacity}</strong> · Tomorrow Free: <strong>{p.availableTomorrow}</strong>
+                <div className="flex items-center gap-3">
+                  {p.photoUrl && (
+                    <img src={mediaUrl(p.photoUrl)} alt={p.name} className="w-16 h-16 rounded-xl object-cover border border-green-100 shrink-0" />
+                  )}
+                  <div>
+                    <div className="font-bold">{p.name} <span className="text-xs font-normal text-gray-500">({p.category})</span></div>
+                    <div className="text-xs text-gray-600">
+                      ₹{p.pricePerUnit} / {UNIT_LABEL[p.unit]} · Daily Stock: <strong>{p.dailyCapacity}</strong> · Tomorrow Free: <strong>{p.availableTomorrow}</strong>
+                    </div>
                   </div>
                 </div>
-                <button onClick={() => updateStock(p.id, p.dailyCapacity)} className="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 text-xs font-semibold">
-                  Update Stock
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <label className="cursor-pointer px-3 py-1.5 rounded-xl bg-green-50 text-brand-700 text-xs font-semibold">
+                    Photo
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => changeProductPhoto(p.id, e.target.files?.[0])} />
+                  </label>
+                  <button onClick={() => updateStock(p.id, p.dailyCapacity)} className="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 text-xs font-semibold">
+                    Update Stock
+                  </button>
+                </div>
               </div>
             ))}
           </div>

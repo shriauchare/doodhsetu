@@ -89,6 +89,11 @@ public class ProviderController {
         return providers.updateStock(CurrentUser.id(), id, body.get("dailyCapacity"));
     }
 
+    @PatchMapping("/products/{id}/photo")
+    public ProductDto updatePhoto(@PathVariable Long id, @RequestBody Map<String, String> body) {
+        return providers.updatePhoto(CurrentUser.id(), id, body.get("photoUrl"));
+    }
+
     @DeleteMapping("/products/{id}")
     public void deleteProduct(@PathVariable Long id) {
         providers.deactivateProduct(CurrentUser.id(), id);

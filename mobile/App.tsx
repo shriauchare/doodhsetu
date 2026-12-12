@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as Location from "expo-location";
-import { api, getToken, setToken } from "./src/api";
+import { api, getToken, mediaUrl, setToken } from "./src/api";
 
 type Tab = "EXPLORE" | "ORDERS" | "KHATA" | "PROVIDER" | "ACCOUNT";
 
@@ -48,6 +48,7 @@ interface Product {
   availableTomorrow: number;
   monthlyDiscountPct: number;
   qualityInfo?: string;
+  photoUrl?: string;
 }
 
 interface ProviderDetail {
@@ -303,12 +304,19 @@ export default function App() {
             </View>
             {selectedProvider.products.map((p) => (
               <View key={p.id} style={s.card}>
-                <View style={s.rowBetween}>
-                  <Text style={s.cardTitle}>{p.name}</Text>
-                  <Text style={s.price}>₹{p.pricePerUnit}/{p.unit}</Text>
+                <View style={{ flexDirection: "row", gap: 12 }}>
+                  {p.photoUrl && (
+                    <Image source={{ uri: mediaUrl(p.photoUrl) }} style={s.prodImg} />
+                  )}
+                  <View style={{ flex: 1 }}>
+                    <View style={s.rowBetween}>
+                      <Text style={s.cardTitle}>{p.name}</Text>
+                      <Text style={s.price}>₹{p.pricePerUnit}/{p.unit}</Text>
+                    </View>
+                    {p.qualityInfo && <Text style={s.animalText}>{p.qualityInfo}</Text>}
+                    <Text style={s.muted}>Tomorrow stock: {p.availableTomorrow} / {p.dailyCapacity}</Text>
+                  </View>
                 </View>
-                {p.qualityInfo && <Text style={s.animalText}>{p.qualityInfo}</Text>}
-                <Text style={s.muted}>Tomorrow stock: {p.availableTomorrow} / {p.dailyCapacity}</Text>
                 <View style={s.btnRow}>
                   <TouchableOpacity style={s.primaryBtn} onPress={() => quickSubscribe(p, "MONTHLY")}>
                     <Text style={s.primaryBtnText}>Monthly Plan</Text>
@@ -464,6 +472,7 @@ const s = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 14, backgroundColor: "#fff", borderBottomWidth: 1, borderColor: "#e6f2e7" },
   brandRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   logo: { width: 40, height: 40, borderRadius: 10 },
+  prodImg: { width: 72, height: 72, borderRadius: 12, backgroundColor: "#eef9f0" },
   brandTitle: { fontSize: 18, fontWeight: "800", color: "#1b4e1e" },
   brandSub: { fontSize: 11, color: "#666" },
   gpsBtn: { backgroundColor: "#eef9f0", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 },

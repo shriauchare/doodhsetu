@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
-import { api } from "@/lib/api";
+import { api, mediaUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { PaymentMode, PlanQuote, PlanType, ProductDto, ProviderDetail, Slot, UNIT_LABEL } from "@/lib/types";
 import { MapPin, CheckCircle2, Star, Clock, Phone, Calendar, ShoppingBag } from "lucide-react";
@@ -209,22 +209,33 @@ export default function ProviderDetailPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {provider.products.filter((p) => p.active).map((p) => (
             <div key={p.id} className="bg-white rounded-2xl border border-green-100 p-5 flex flex-col justify-between gap-4 shadow-sm">
-              <div className="space-y-1.5">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <span className="text-[10px] font-bold uppercase bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{p.category}</span>
-                    {p.animalSource && (
-                      <span className="ml-1.5 text-[10px] font-bold uppercase bg-green-50 text-brand-700 px-2 py-0.5 rounded">{p.animalSource}</span>
-                    )}
-                    <h3 className="text-lg font-bold text-gray-900 mt-1">{p.name}</h3>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <div className="text-xl font-extrabold text-brand-700">₹{p.pricePerUnit}</div>
-                    <div className="text-xs text-gray-500">per {UNIT_LABEL[p.unit]}</div>
+              <div className="space-y-2.5">
+                <div className="flex items-start gap-3.5">
+                  {p.photoUrl && (
+                    <img
+                      src={mediaUrl(p.photoUrl)}
+                      alt={p.name}
+                      className="w-24 h-24 rounded-xl object-cover border border-green-100 shrink-0 bg-green-50"
+                    />
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="text-[10px] font-bold uppercase bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{p.category}</span>
+                        {p.animalSource && (
+                          <span className="ml-1.5 text-[10px] font-bold uppercase bg-green-50 text-brand-700 px-2 py-0.5 rounded">{p.animalSource}</span>
+                        )}
+                        <h3 className="text-lg font-bold text-gray-900 mt-1">{p.name}</h3>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="text-xl font-extrabold text-brand-700">₹{p.pricePerUnit}</div>
+                        <div className="text-xs text-gray-500">per {UNIT_LABEL[p.unit]}</div>
+                      </div>
+                    </div>
+                    {p.qualityInfo && <p className="text-xs text-emerald-700 font-medium mt-1">{p.qualityInfo}</p>}
+                    {p.description && <p className="text-xs text-gray-500 mt-0.5">{p.description}</p>}
                   </div>
                 </div>
-                {p.qualityInfo && <p className="text-xs text-emerald-700 font-medium">{p.qualityInfo}</p>}
-                {p.description && <p className="text-xs text-gray-500">{p.description}</p>}
 
                 <div className="flex flex-wrap gap-2 pt-2 text-[11px]">
                   <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-semibold">

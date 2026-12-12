@@ -163,6 +163,15 @@ public class ProviderService {
         return Mapper.product(p, availability.available(p, LocalDate.now(clock).plusDays(1)));
     }
 
+    /** Quick photo update for a product. */
+    @Transactional
+    public ProductDto updatePhoto(Long userId, Long productId, String photoUrl) {
+        Product p = ownedProduct(userId, productId);
+        p.setPhotoUrl(photoUrl);
+        p = products.save(p);
+        return Mapper.product(p, availability.available(p, LocalDate.now(clock).plusDays(1)));
+    }
+
     @Transactional
     public void deactivateProduct(Long userId, Long productId) {
         Product p = ownedProduct(userId, productId);

@@ -7,6 +7,12 @@ export const API_BASE =
   process.env.EXPO_PUBLIC_API_URL ||
   (Platform.OS === "android" ? "http://10.0.2.2:8080" : "http://localhost:8080");
 
+export function mediaUrl(url?: string | null): string | undefined {
+  if (!url) return undefined;
+  if (url.startsWith("http://") || url.startsWith("https://")) return url;
+  return `${API_BASE}${url}`;
+}
+
 const TOKEN_KEY = "doodhsetu_token";
 
 export async function setToken(token: string | null) {

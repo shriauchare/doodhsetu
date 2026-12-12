@@ -54,7 +54,11 @@ public class DemoDataSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        if (!props.seedDemoData() || users.count() > 0) return;
+        if (!props.seedDemoData()) return;
+        if (users.count() > 0) {
+            backfillDemoPhotos();
+            return;
+        }
         log.info("Seeding DoodhSetu demo data (Pune)...");
 
         saveUser("9000000001", "DoodhSetu Admin", Role.ADMIN, Language.EN, "Shivajinagar, Pune", 18.5308, 73.8475);
@@ -221,7 +225,28 @@ public class DemoDataSeeder implements CommandLineRunner {
         pr.setMonthlyDiscountPct(new BigDecimal(mDisc));
         pr.setYearlyDiscountPct(new BigDecimal(yDisc));
         pr.setQualityInfo(qual);
+        pr.setPhotoUrl(defaultPhotoFor(cat));
         return products.save(pr);
+    }
+
+    private void backfillDemoPhotos() {
+        for (Product p : products.findAll()) {
+            if (p.getPhotoUrl() == null || p.getPhotoUrl().isBlank()) {
+                p.setPhotoUrl(defaultPhotoFor(p.getCategory()));
+                products.save(p);
+            }
+        }
+    }
+
+    private static String defaultPhotoFor(ProductCategory cat) {
+        return switch (cat) {
+            case GHEE -> "/uploads/demo/ghee.jpg";
+            case PANEER -> "/uploads/demo/paneer.jpg";
+            case CURD, BUTTER, BUTTERMILK -> "/uploads/demo/curd.jpg";
+            case EGGS -> "/uploads/demo/eggs.jpg";
+            case CHICKEN -> "/uploads/demo/chicken.jpg";
+            default -> "/uploads/demo/milk.jpg";
+        };
     }
 
     private void saveReview(Provider p, User c, int rating, String comment) {
