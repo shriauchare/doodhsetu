@@ -3,6 +3,7 @@ import {
   Alert,
   Dimensions,
   Image,
+  Modal,
   RefreshControl,
   SafeAreaView,
   ScrollView,
@@ -17,6 +18,9 @@ import * as Location from "expo-location";
 import { api, getToken, mediaUrl, setToken } from "./src/api";
 
 type Tab = "EXPLORE" | "ORDERS" | "KHATA" | "PROVIDER" | "ACCOUNT";
+type PlanType = "ONE_DAY" | "WEEKLY" | "MONTHLY" | "YEARLY";
+type Slot = "MORNING" | "EVENING";
+type PaymentMode = "ONLINE" | "CASH";
 
 interface User {
   id: number;
@@ -63,6 +67,8 @@ interface ProviderDetail {
   phone: string;
   fssaiNumber?: string;
   photoUrl?: string;
+  morningDelivery?: boolean;
+  eveningDelivery?: boolean;
   animals: { id: number; type: string; breed?: string; count: number }[];
   products: Product[];
 }
@@ -76,6 +82,30 @@ interface PromoBanner {
   targetProviderId?: number | null;
   imageUrl?: string;
   bgColor?: string;
+}
+
+interface PlanQuote {
+  planType: PlanType;
+  days: number;
+  unitPrice: number;
+  discountPct: number;
+  dailyAmount: number;
+  totalAmount: number;
+}
+
+interface CartItem {
+  key: string;
+  kind: "PLAN" | "ORDER";
+  providerName: string;
+  product: Product;
+  quantity: number;
+  planType?: PlanType;
+  date: string;
+  slot: Slot;
+  paymentMode: PaymentMode;
+  address: string;
+  note: string;
+  estimatedTotal: number;
 }
 
 const CAT_TILES = [
@@ -98,8 +128,8 @@ const TAB_META: Record<Tab, { icon: string; label: string }> = {
 
 const BANNER_W = Dimensions.get("window").width - 28;
 
-function tomorrowIso() {
-  const d = new Date(Date.now() + 86400000);
+function offsetDateIso(daysAhead: number) {
+  const d = new Date(Date.now() + daysAhead * 86400000);
   return d.toISOString().slice(0, 10);
 }
 
@@ -119,8 +149,26 @@ export default function App() {
   const [provOrders, setProvOrders] = useState<any[]>([]);
   const [refreshing, setRefreshing] = useState(false);
 
+  // Login inputs
   const [phone, setPhone] = useState("9822000010");
   const [otp, setOtp] = useState("123456");
+
+  // Plan / Order Config Modal state
+  const [modalProduct, setModalProduct] = useState<Product | null>(null);
+  const [modalKind, setModalKind] = useState<"PLAN" | "ORDER">("PLAN");
+  const [quotes, setQuotes] = useState<PlanQuote[]>([]);
+  const [mQty, setMQty] = useState(1);
+  const [mPlan, setMPlan] = useState<PlanType>("MONTHLY");
+  const [mDate, setMDate] = useState(offsetDateIso(1));
+  const [mSlot, setMSlot] = useState<Slot>("MORNING");
+  const [mPayMode, setMPayMode] = useState<PaymentMode>("ONLINE");
+  const [mAddress, setMAddress] = useState("");
+  const [mNote, setMNote] = useState("");
+
+  // Cart state
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [submittingCart, setSubmittingCart] = useState(false);
 
   const loadNearby = async (lat = coords.lat, lng = coords.lng, cat = category, q = search) => {
     try {
@@ -228,51 +276,148 @@ export default function App() {
     setTab("EXPLORE");
   };
 
-  const quickSubscribe = async (product: Product, planType: "MONTHLY" | "WEEKLY" | "YEARLY") => {
-    if (!user) return setTab("ACCOUNT");
-    try {
-      await api("/api/customer/subscriptions", {
-        method: "POST",
-        body: JSON.stringify({
-          productId: product.id,
-          quantity: 1,
-          slot: "MORNING",
-          planType,
-          startDate: tomorrowIso(),
-          paymentMode: "ONLINE",
-          deliveryAddress: user.address || "Pune",
-        }),
-      });
-      Alert.alert("Plan Requested", `${planType} plan for ${product.name} sent to provider!`);
-      loadUserData(user);
-    } catch (e: any) {
-      Alert.alert("Error", e.message);
+  // ---- Proper Plan / Order Modal ----
+  const openConfigModal = async (product: Product, kind: "PLAN" | "ORDER") => {
+    if (!user) {
+      Alert.alert("Login Required", "Please login first to start a plan or place an order.");
+      setTab("ACCOUNT");
+      return;
+    }
+    setModalProduct(product);
+    setModalKind(kind);
+    setMQty(1);
+    setMPlan("MONTHLY");
+    setMDate(offsetDateIso(1));
+    setMSlot("MORNING");
+    setMPayMode(kind === "PLAN" ? "ONLINE" : "CASH");
+    setMAddress(user.address || "Pune");
+    setMNote("");
+    if (kind === "PLAN") {
+      try {
+        const q = await api<PlanQuote[]>(`/api/public/products/${product.id}/quotes?quantity=1`);
+        setQuotes(q);
+      } catch {
+        setQuotes([]);
+      }
+    } else {
+      setQuotes([]);
     }
   };
 
-  const quickOrderTomorrow = async (product: Product) => {
-    if (!user) return setTab("ACCOUNT");
-    try {
-      await api("/api/customer/orders", {
-        method: "POST",
-        body: JSON.stringify({
-          productId: product.id,
-          quantity: 1,
-          deliveryDate: tomorrowIso(),
-          slot: "MORNING",
-          paymentMode: "CASH",
-          deliveryAddress: user.address || "Pune",
-        }),
-      });
-      Alert.alert("Order Sent", `Next-day order for ${product.name} sent. Provider will confirm stock.`);
-      loadUserData(user);
-    } catch (e: any) {
-      Alert.alert("Error", e.message);
+  const changeModalQty = async (delta: number) => {
+    const next = Math.max(0.5, Number((mQty + delta).toFixed(2)));
+    setMQty(next);
+    if (modalProduct && modalKind === "PLAN") {
+      try {
+        const q = await api<PlanQuote[]>(`/api/public/products/${modalProduct.id}/quotes?quantity=${next}`);
+        setQuotes(q);
+      } catch {
+        // ignore
+      }
+    }
+  };
+
+  const addToCart = () => {
+    if (!modalProduct || !selectedProvider) return;
+    if (!mAddress.trim()) {
+      Alert.alert("Address Required", "Please enter your delivery address.");
+      return;
+    }
+    const chosenQuote = quotes.find((q) => q.planType === mPlan);
+    const estTotal =
+      modalKind === "PLAN"
+        ? chosenQuote?.totalAmount ?? Number((modalProduct.pricePerUnit * mQty * 30).toFixed(2))
+        : Number((modalProduct.pricePerUnit * mQty).toFixed(2));
+
+    const item: CartItem = {
+      key: `${Date.now()}-${Math.random()}`,
+      kind: modalKind,
+      providerName: selectedProvider.farmName,
+      product: modalProduct,
+      quantity: mQty,
+      planType: modalKind === "PLAN" ? mPlan : undefined,
+      date: mDate,
+      slot: mSlot,
+      paymentMode: mPayMode,
+      address: mAddress.trim(),
+      note: mNote.trim(),
+      estimatedTotal: estTotal,
+    };
+    setCart((prev) => [...prev, item]);
+    setModalProduct(null);
+    Alert.alert("Added to Cart 🛒", `${modalProduct.name} added! Tap the Cart bar below to review & final submit.`);
+  };
+
+  const removeCartItem = (key: string) => {
+    setCart((prev) => prev.filter((c) => c.key !== key));
+  };
+
+  const submitCart = async () => {
+    if (!user || cart.length === 0) return;
+    setSubmittingCart(true);
+    let okCount = 0;
+    const errors: string[] = [];
+    const remaining: CartItem[] = [];
+
+    for (const item of cart) {
+      try {
+        if (item.kind === "PLAN") {
+          await api("/api/customer/subscriptions", {
+            method: "POST",
+            body: JSON.stringify({
+              productId: item.product.id,
+              quantity: item.quantity,
+              slot: item.slot,
+              planType: item.planType,
+              startDate: item.date,
+              paymentMode: item.paymentMode,
+              deliveryAddress: item.address,
+              note: item.note || undefined,
+            }),
+          });
+        } else {
+          await api("/api/customer/orders", {
+            method: "POST",
+            body: JSON.stringify({
+              productId: item.product.id,
+              quantity: item.quantity,
+              deliveryDate: item.date,
+              slot: item.slot,
+              paymentMode: item.paymentMode,
+              deliveryAddress: item.address,
+              note: item.note || undefined,
+            }),
+          });
+        }
+        okCount++;
+      } catch (e: any) {
+        errors.push(`${item.product.name}: ${e.message}`);
+        remaining.push(item);
+      }
+    }
+
+    setSubmittingCart(false);
+    setCart(remaining);
+    await loadUserData(user);
+
+    if (errors.length === 0) {
+      setCartOpen(false);
+      setSelectedProvider(null);
+      setTab("ORDERS");
+      Alert.alert(
+        "Submitted Successfully! ✅",
+        `${okCount} request(s) sent to the provider(s). They will confirm stock availability shortly.`
+      );
+    } else {
+      Alert.alert(
+        `Submitted ${okCount}, Failed ${errors.length}`,
+        errors.join("\n")
+      );
     }
   };
 
   const pauseTomorrow = async (subId: number) => {
-    const tmr = tomorrowIso();
+    const tmr = offsetDateIso(1);
     try {
       await api(`/api/customer/subscriptions/${subId}/pause`, {
         method: "POST",
@@ -306,6 +451,8 @@ export default function App() {
     }
   };
 
+  const cartTotal = cart.reduce((sum, i) => sum + i.estimatedTotal, 0);
+
   return (
     <SafeAreaView style={s.safe}>
       <StatusBar style="dark" />
@@ -317,20 +464,26 @@ export default function App() {
             <Text style={s.brandSub}>📍 {coords.label}</Text>
           </View>
         </View>
-        <TouchableOpacity style={s.gpsBtn} onPress={detectGps}>
-          <Text style={s.gpsBtnText}>Use GPS</Text>
-        </TouchableOpacity>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          {cart.length > 0 && (
+            <TouchableOpacity style={s.cartHeaderBtn} onPress={() => setCartOpen(true)}>
+              <Text style={s.cartHeaderText}>🛒 {cart.length}</Text>
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity style={s.gpsBtn} onPress={detectGps}>
+            <Text style={s.gpsBtnText}>Use GPS</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <ScrollView
         style={s.body}
-        contentContainerStyle={{ paddingBottom: 32 }}
+        contentContainerStyle={{ paddingBottom: cart.length > 0 ? 96 : 32 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#2E7D32" />}
       >
         {/* EXPLORE */}
         {tab === "EXPLORE" && !selectedProvider && (
           <View style={{ gap: 14 }}>
-            {/* Swipeable Promotional Banners */}
             {banners.length > 0 && (
               <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -2 }}>
                 {banners.map((b) => (
@@ -354,7 +507,6 @@ export default function App() {
               </ScrollView>
             )}
 
-            {/* Quick Actions for logged-in customer */}
             {user && (
               <View style={s.quickRow}>
                 <TouchableOpacity style={s.quickBtn} onPress={() => setTab("ORDERS")}>
@@ -372,7 +524,6 @@ export default function App() {
               </View>
             )}
 
-            {/* Search */}
             <TextInput
               style={s.searchBox}
               value={search}
@@ -382,7 +533,6 @@ export default function App() {
               returnKeyType="search"
             />
 
-            {/* Visual Category Tiles */}
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               {CAT_TILES.map((c) => {
                 const active = category === c.key;
@@ -447,11 +597,11 @@ export default function App() {
                   </View>
                 </View>
                 <View style={s.btnRow}>
-                  <TouchableOpacity style={s.primaryBtn} onPress={() => quickSubscribe(p, "MONTHLY")}>
-                    <Text style={s.primaryBtnText}>Monthly Plan</Text>
+                  <TouchableOpacity style={s.primaryBtn} onPress={() => openConfigModal(p, "PLAN")}>
+                    <Text style={s.primaryBtnText}>📅 Choose Plan</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity style={s.outlineBtn} onPress={() => quickOrderTomorrow(p)}>
-                    <Text style={s.outlineBtnText}>Order Tomorrow</Text>
+                  <TouchableOpacity style={s.outlineBtn} onPress={() => openConfigModal(p, "ORDER")}>
+                    <Text style={s.outlineBtnText}>🛒 Order Tomorrow</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -585,6 +735,19 @@ export default function App() {
         )}
       </ScrollView>
 
+      {/* Floating Cart Bar */}
+      {cart.length > 0 && (
+        <TouchableOpacity style={s.floatingCart} onPress={() => setCartOpen(true)}>
+          <View>
+            <Text style={s.floatingCartTitle}>🛒 {cart.length} item{cart.length > 1 ? "s" : ""} in Cart</Text>
+            <Text style={s.floatingCartSub}>Est. Total ₹{cartTotal.toFixed(0)}</Text>
+          </View>
+          <View style={s.floatingCartBtn}>
+            <Text style={s.floatingCartBtnText}>View & Submit →</Text>
+          </View>
+        </TouchableOpacity>
+      )}
+
       {/* Bottom Tabs with Icons */}
       <View style={s.tabBar}>
         {(["EXPLORE", "ORDERS", "KHATA", ...(user?.role === "PROVIDER" ? ["PROVIDER"] : []), "ACCOUNT"] as Tab[]).map((t) => (
@@ -594,6 +757,189 @@ export default function App() {
           </TouchableOpacity>
         ))}
       </View>
+
+      {/* PROPER PLAN / ORDER POPUP MODAL */}
+      <Modal visible={!!modalProduct} animationType="slide" transparent onRequestClose={() => setModalProduct(null)}>
+        <View style={s.modalBackdrop}>
+          <View style={s.modalSheet}>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingBottom: 12 }}>
+              <View style={s.rowBetween}>
+                <Text style={s.modalTitle}>
+                  {modalKind === "PLAN" ? "📅 Start Plan" : "🛒 Order Tomorrow"} — {modalProduct?.name}
+                </Text>
+                <TouchableOpacity onPress={() => setModalProduct(null)}>
+                  <Text style={{ fontSize: 22, color: "#666", fontWeight: "700" }}>✕</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Quantity Stepper */}
+              <View style={s.rowBetween}>
+                <Text style={s.fieldLabel}>Quantity ({modalProduct?.unit})</Text>
+                <View style={s.stepper}>
+                  <TouchableOpacity style={s.stepBtn} onPress={() => changeModalQty(-0.5)}>
+                    <Text style={s.stepBtnText}>−</Text>
+                  </TouchableOpacity>
+                  <Text style={s.stepVal}>{mQty}</Text>
+                  <TouchableOpacity style={s.stepBtn} onPress={() => changeModalQty(0.5)}>
+                    <Text style={s.stepBtnText}>+</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              {/* Plan Cards (One Day / Weekly / Monthly / Yearly) */}
+              {modalKind === "PLAN" && quotes.length > 0 && (
+                <View style={{ gap: 8 }}>
+                  <Text style={s.fieldLabel}>Select Plan</Text>
+                  <View style={s.planGrid}>
+                    {quotes.map((q) => {
+                      const active = mPlan === q.planType;
+                      return (
+                        <TouchableOpacity
+                          key={q.planType}
+                          style={[s.planCard, active && s.planCardActive]}
+                          onPress={() => setMPlan(q.planType)}
+                        >
+                          <View style={s.rowBetween}>
+                            <Text style={[s.planName, active && { color: "#1b4e1e" }]}>{q.planType.replace("_", " ")}</Text>
+                            {q.discountPct > 0 && <Text style={s.discTag}>-{q.discountPct}%</Text>}
+                          </View>
+                          <Text style={s.muted}>₹{q.dailyAmount}/day · {q.days}d</Text>
+                          <Text style={s.price}>₹{q.totalAmount}</Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </View>
+              )}
+
+              {/* Start / Delivery Date */}
+              <View style={{ gap: 6 }}>
+                <Text style={s.fieldLabel}>{modalKind === "PLAN" ? "Start Date" : "Delivery Date"}</Text>
+                <View style={{ flexDirection: "row", gap: 8 }}>
+                  {[
+                    { label: "Tomorrow", val: offsetDateIso(1) },
+                    { label: "Day After", val: offsetDateIso(2) },
+                  ].map((d) => (
+                    <TouchableOpacity
+                      key={d.label}
+                      style={[s.chip, mDate === d.val && s.chipActive]}
+                      onPress={() => setMDate(d.val)}
+                    >
+                      <Text style={[s.chipText, mDate === d.val && { color: "#fff" }]}>{d.label} ({d.val.slice(5)})</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                <TextInput style={s.input} value={mDate} onChangeText={setMDate} placeholder="YYYY-MM-DD" />
+              </View>
+
+              {/* Slot & Payment Mode */}
+              <View style={{ gap: 6 }}>
+                <Text style={s.fieldLabel}>Delivery Slot</Text>
+                <View style={{ flexDirection: "row", gap: 8 }}>
+                  {(["MORNING", "EVENING"] as Slot[]).map((sl) => (
+                    <TouchableOpacity key={sl} style={[s.chip, mSlot === sl && s.chipActive]} onPress={() => setMSlot(sl)}>
+                      <Text style={[s.chipText, mSlot === sl && { color: "#fff" }]}>
+                        {sl === "MORNING" ? "🌅 Morning" : "🌇 Evening"}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+
+              <View style={{ gap: 6 }}>
+                <Text style={s.fieldLabel}>Payment Mode</Text>
+                <View style={{ flexDirection: "row", gap: 8 }}>
+                  {(["ONLINE", "CASH"] as PaymentMode[]).map((pm) => (
+                    <TouchableOpacity key={pm} style={[s.chip, mPayMode === pm && s.chipActive]} onPress={() => setMPayMode(pm)}>
+                      <Text style={[s.chipText, mPayMode === pm && { color: "#fff" }]}>
+                        {pm === "ONLINE" ? "💳 Online (UPI/Card)" : "💵 Cash (Khata)"}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+
+              {/* Address & Note */}
+              <View style={{ gap: 6 }}>
+                <Text style={s.fieldLabel}>Delivery Address</Text>
+                <TextInput style={s.input} value={mAddress} onChangeText={setMAddress} placeholder="Flat / Society / Landmark" />
+              </View>
+              <View style={{ gap: 6 }}>
+                <Text style={s.fieldLabel}>Note for Provider (optional)</Text>
+                <TextInput style={s.input} value={mNote} onChangeText={setMNote} placeholder="e.g. Ring bell once / leave at gate" />
+              </View>
+
+              <View style={s.btnRow}>
+                <TouchableOpacity style={s.outlineBtn} onPress={() => setModalProduct(null)}>
+                  <Text style={s.outlineBtnText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={s.primaryBtn} onPress={addToCart}>
+                  <Text style={s.primaryBtnText}>🛒 Add to Cart</Text>
+                </TouchableOpacity>
+              </View>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+      {/* CART REVIEW & FINAL SUBMIT MODAL */}
+      <Modal visible={cartOpen} animationType="slide" transparent onRequestClose={() => setCartOpen(false)}>
+        <View style={s.modalBackdrop}>
+          <View style={s.modalSheet}>
+            <View style={[s.rowBetween, { marginBottom: 10 }]}>
+              <Text style={s.modalTitle}>🛒 Your Cart ({cart.length})</Text>
+              <TouchableOpacity onPress={() => setCartOpen(false)}>
+                <Text style={{ fontSize: 22, color: "#666", fontWeight: "700" }}>✕</Text>
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={{ maxHeight: 380 }} contentContainerStyle={{ gap: 10 }}>
+              {cart.length === 0 ? (
+                <Text style={s.muted}>Your cart is empty.</Text>
+              ) : (
+                cart.map((c) => (
+                  <View key={c.key} style={s.cartItemCard}>
+                    <View style={s.rowBetween}>
+                      <Text style={s.cardTitle}>
+                        {c.product.name} ({c.kind === "PLAN" ? c.planType?.replace("_", " ") : "1-Time"})
+                      </Text>
+                      <TouchableOpacity onPress={() => removeCartItem(c.key)}>
+                        <Text style={{ color: "#dc2626", fontWeight: "700", fontSize: 13 }}>Remove</Text>
+                      </TouchableOpacity>
+                    </View>
+                    <Text style={s.muted}>
+                      {c.providerName} · {c.quantity} {c.product.unit} · {c.slot} · {c.date}
+                    </Text>
+                    <View style={[s.rowBetween, { marginTop: 4 }]}>
+                      <Text style={s.muted}>Pay: {c.paymentMode} · {c.address}</Text>
+                      <Text style={s.price}>₹{c.estimatedTotal}</Text>
+                    </View>
+                  </View>
+                ))
+              )}
+            </ScrollView>
+
+            {cart.length > 0 && (
+              <View style={{ marginTop: 14, gap: 10, borderTopWidth: 1, borderColor: "#e6f2e7", paddingTop: 12 }}>
+                <View style={s.rowBetween}>
+                  <Text style={s.cardTitle}>Estimated Total</Text>
+                  <Text style={[s.price, { fontSize: 18 }]}>₹{cartTotal.toFixed(2)}</Text>
+                </View>
+                <Text style={s.muted}>Provider will confirm stock availability before delivery starts.</Text>
+                <TouchableOpacity
+                  disabled={submittingCart}
+                  style={[s.primaryBtn, { flex: 0, paddingVertical: 13, opacity: submittingCart ? 0.6 : 1 }]}
+                  onPress={submitCart}
+                >
+                  <Text style={[s.primaryBtnText, { fontSize: 14 }]}>
+                    {submittingCart ? "Submitting..." : `✓ Final Submit (${cart.length} item${cart.length > 1 ? "s" : ""})`}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -610,6 +956,8 @@ const s = StyleSheet.create({
   brandSub: { fontSize: 11, color: "#666" },
   gpsBtn: { backgroundColor: "#eef9f0", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 },
   gpsBtnText: { color: "#2E7D32", fontWeight: "700", fontSize: 12 },
+  cartHeaderBtn: { backgroundColor: "#2E7D32", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10 },
+  cartHeaderText: { color: "#fff", fontWeight: "800", fontSize: 12 },
   body: { flex: 1, padding: 14 },
   promoCard: { borderRadius: 18, padding: 16, flexDirection: "row", alignItems: "center", gap: 12, marginRight: 8 },
   promoBadge: { alignSelf: "flex-start", backgroundColor: "rgba(255,255,255,0.22)", color: "#fff", fontSize: 10, fontWeight: "800", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
@@ -636,13 +984,35 @@ const s = StyleSheet.create({
   price: { fontSize: 14, fontWeight: "800", color: "#1b4e1e", marginTop: 2 },
   link: { fontSize: 13, fontWeight: "700", color: "#1E88E5" },
   btnRow: { flexDirection: "row", gap: 8, marginTop: 10 },
-  primaryBtn: { flex: 1, backgroundColor: "#2E7D32", paddingVertical: 10, borderRadius: 12, alignItems: "center" },
+  primaryBtn: { flex: 1, backgroundColor: "#2E7D32", paddingVertical: 11, borderRadius: 12, alignItems: "center" },
   primaryBtnText: { color: "#fff", fontWeight: "700", fontSize: 12 },
-  outlineBtn: { flex: 1, borderWidth: 1, borderColor: "#2E7D32", paddingVertical: 10, borderRadius: 12, alignItems: "center" },
+  outlineBtn: { flex: 1, borderWidth: 1, borderColor: "#2E7D32", paddingVertical: 11, borderRadius: 12, alignItems: "center" },
   outlineBtnText: { color: "#2E7D32", fontWeight: "700", fontSize: 12 },
-  input: { borderWidth: 1, borderColor: "#ddd", borderRadius: 10, padding: 10, fontSize: 14 },
+  input: { borderWidth: 1, borderColor: "#ddd", borderRadius: 10, padding: 10, fontSize: 14, backgroundColor: "#fff" },
   tabBar: { flexDirection: "row", backgroundColor: "#fff", borderTopWidth: 1, borderColor: "#e6f2e7", paddingVertical: 8 },
   tabItem: { flex: 1, alignItems: "center", gap: 2 },
   tabText: { fontSize: 10, fontWeight: "700", color: "#777" },
   tabActive: { color: "#2E7D32" },
+  floatingCart: { position: "absolute", left: 14, right: 14, bottom: 68, backgroundColor: "#1b4e1e", borderRadius: 16, paddingHorizontal: 16, paddingVertical: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between", shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 8, elevation: 6 },
+  floatingCartTitle: { color: "#fff", fontWeight: "800", fontSize: 13 },
+  floatingCartSub: { color: "#d6f0da", fontSize: 11 },
+  floatingCartBtn: { backgroundColor: "#fff", paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10 },
+  floatingCartBtnText: { color: "#1b4e1e", fontWeight: "800", fontSize: 12 },
+  modalBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "flex-end" },
+  modalSheet: { backgroundColor: "#fff", borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, maxHeight: "88%" },
+  modalTitle: { fontSize: 17, fontWeight: "800", color: "#1a241b", flex: 1 },
+  fieldLabel: { fontSize: 12, fontWeight: "700", color: "#444" },
+  stepper: { flexDirection: "row", alignItems: "center", gap: 12 },
+  stepBtn: { width: 34, height: 34, borderRadius: 10, backgroundColor: "#eef9f0", alignItems: "center", justifyContent: "center" },
+  stepBtnText: { fontSize: 18, fontWeight: "800", color: "#2E7D32" },
+  stepVal: { fontSize: 16, fontWeight: "800", minWidth: 32, textAlign: "center" },
+  planGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  planCard: { width: "48%", borderWidth: 1, borderColor: "#ddd", borderRadius: 12, padding: 10, backgroundColor: "#fafafa" },
+  planCardActive: { borderColor: "#2E7D32", backgroundColor: "#eef9f0", borderWidth: 2 },
+  planName: { fontSize: 12, fontWeight: "800", color: "#222" },
+  discTag: { fontSize: 10, fontWeight: "800", color: "#2E7D32", backgroundColor: "#d6f0da", paddingHorizontal: 5, paddingVertical: 1, borderRadius: 6 },
+  chip: { flex: 1, paddingVertical: 9, borderRadius: 10, borderWidth: 1, borderColor: "#dcead9", alignItems: "center", backgroundColor: "#fff" },
+  chipActive: { backgroundColor: "#2E7D32", borderColor: "#2E7D32" },
+  chipText: { fontSize: 12, fontWeight: "700", color: "#333" },
+  cartItemCard: { backgroundColor: "#f7faf7", borderRadius: 14, padding: 12, borderWidth: 1, borderColor: "#e6f2e7" },
 });
