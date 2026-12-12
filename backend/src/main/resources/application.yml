@@ -48,7 +48,7 @@ app:
     # log | msg91
     provider: ${SMS_PROVIDER:log}
     msg91-auth-key: ${MSG91_AUTH_KEY:}
-    msg91-sender-id: ${MSG91_SENDER:DDHSTU}
+    msg91-sender-id: ${MSG91_SENDER:GVRNST}
     msg91-otp-template-id: ${MSG91_OTP_TEMPLATE:}
     msg91-flow-template-id: ${MSG91_FLOW_TEMPLATE:}
   whatsapp:
@@ -56,7 +56,7 @@ app:
     provider: ${WHATSAPP_PROVIDER:log}
     meta-phone-number-id: ${WA_PHONE_NUMBER_ID:}
     meta-access-token: ${WA_ACCESS_TOKEN:}
-    meta-verify-token: ${WA_VERIFY_TOKEN:doodhsetu-verify}
+    meta-verify-token: ${WA_VERIFY_TOKEN:gavransetu-verify}
   razorpay:
     # mock | live
     mode: ${RAZORPAY_MODE:mock}

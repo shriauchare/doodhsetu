@@ -163,7 +163,7 @@ public class PaymentService {
         User c = users.findById(customerId).orElseThrow(() -> Errors.notFound("Customer"));
         BigDecimal bal = ledger.balance(p.getId(), c.getId());
         if (bal.signum() <= 0) throw Errors.bad("Customer has no pending dues");
-        String payLink = "https://doodhsetu.in/pay?provider=" + p.getId();
+        String payLink = "https://gavransetu.in/pay?provider=" + p.getId();
         notify.notifyImportant(c, "PAYMENT_REMINDER", SubscriptionService.nameOf(c), bal, p.getFarmName(), payLink);
     }
 
@@ -179,7 +179,7 @@ public class PaymentService {
             User c = users.findById(cid).orElse(null);
             if (p == null || c == null) continue;
             notify.notifyImportant(c, "PAYMENT_REMINDER", SubscriptionService.nameOf(c), bal,
-                    p.getFarmName(), "https://doodhsetu.in/pay?provider=" + p.getId());
+                    p.getFarmName(), "https://gavransetu.in/pay?provider=" + p.getId());
             sent++;
         }
         return sent;

@@ -23,10 +23,10 @@ export function Navbar() {
     <header className="no-print sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-green-100">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
         <Link href="/" className="flex items-center gap-2.5">
-          <img src="/logo.jpg" alt="DoodhSetu" className="w-10 h-10 rounded-xl object-cover border border-green-100" />
+          <img src="/logo.jpg" alt="GavranSetu" className="w-10 h-10 rounded-xl object-cover border border-green-100" />
           <div>
             <div className="font-bold text-lg leading-tight text-brand-700">{t("brand")}</div>
-            <div className="text-[11px] text-gray-500 hidden sm:block">Farm-to-Home GPS Dairy</div>
+            <div className="text-[11px] text-gray-500 hidden sm:block">Pune Farm-to-Home GPS Market</div>
           </div>
         </Link>
 

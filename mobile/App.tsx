@@ -460,7 +460,7 @@ export default function App() {
         <View style={s.brandRow}>
           <Image source={require("./assets/logo.jpg")} style={s.logo} resizeMode="contain" />
           <View>
-            <Text style={s.brandTitle}>DoodhSetu</Text>
+            <Text style={s.brandTitle}>GavranSetu</Text>
             <Text style={s.brandSub}>📍 {coords.label}</Text>
           </View>
         </View>

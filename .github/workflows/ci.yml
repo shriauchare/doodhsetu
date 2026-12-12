@@ -32,7 +32,7 @@ jobs:
       - name: Install & Build Next.js Web
         working-directory: web
         env:
-          NEXT_PUBLIC_API_URL: https://api.doodhsetu.in
+          NEXT_PUBLIC_API_URL: https://api.gavransetu.in
         run: |
           npm ci
           npm run build

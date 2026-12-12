@@ -26,37 +26,37 @@ public class NotificationService {
 
     private static final Map<String, Map<Language, String>> T = Map.of(
             "ORDER_REQUESTED", lang(
-                    "DoodhSetu: New order request - %s x %s for %s from %s. Please confirm in the app.",
-                    "दूधसेतु: नया ऑर्डर - %s x %s, %s के लिए, ग्राहक %s. कृपया ऐप में कन्फर्म करें.",
-                    "दूधसेतु: नवीन ऑर्डर - %s x %s, %s साठी, ग्राहक %s. कृपया ॲपमध्ये कन्फर्म करा."),
+                    "GavranSetu: New order request - %s x %s for %s from %s. Please confirm in the app.",
+                    "गावरानसेतु: नया ऑर्डर - %s x %s, %s के लिए, ग्राहक %s. कृपया ऐप में कन्फर्म करें.",
+                    "गावरानसेतु: नवीन ऑर्डर - %s x %s, %s साठी, ग्राहक %s. कृपया ॲपमध्ये कन्फर्म करा."),
             "ORDER_STATUS", lang(
-                    "DoodhSetu: Your order for %s on %s is %s by %s.",
-                    "दूधसेतु: %s का आपका ऑर्डर (%s) %s - %s.",
-                    "दूधसेतु: %s ची तुमची ऑर्डर (%s) %s - %s."),
+                    "GavranSetu: Your order for %s on %s is %s by %s.",
+                    "गावरानसेतु: %s का आपका ऑर्डर (%s) %s - %s.",
+                    "गावरानसेतु: %s ची तुमची ऑर्डर (%s) %s - %s."),
             "SUB_REQUESTED", lang(
-                    "DoodhSetu: New %s plan request - %s %s daily from %s. Please accept in the app.",
-                    "दूधसेतु: नया %s प्लान अनुरोध - रोज़ %s %s, ग्राहक %s. कृपया ऐप में स्वीकार करें.",
-                    "दूधसेतु: नवीन %s प्लॅन विनंती - दररोज %s %s, ग्राहक %s. कृपया ॲपमध्ये स्वीकारा."),
+                    "GavranSetu: New %s plan request - %s %s daily from %s. Please accept in the app.",
+                    "गावरानसेतु: नया %s प्लान अनुरोध - रोज़ %s %s, ग्राहक %s. कृपया ऐप में स्वीकार करें.",
+                    "गावरानसेतु: नवीन %s प्लॅन विनंती - दररोज %s %s, ग्राहक %s. कृपया ॲपमध्ये स्वीकारा."),
             "SUB_STATUS", lang(
-                    "DoodhSetu: Your %s plan for %s is %s by %s.",
-                    "दूधसेतु: %s प्लान (%s) %s - %s.",
-                    "दूधसेतु: %s प्लॅन (%s) %s - %s."),
+                    "GavranSetu: Your %s plan for %s is %s by %s.",
+                    "गावरानसेतु: %s प्लान (%s) %s - %s.",
+                    "गावरानसेतु: %s प्लॅन (%s) %s - %s."),
             "PAYMENT_REMINDER", lang(
-                    "DoodhSetu: Namaste %s, Rs %s is pending for %s. Pay by cash or online: %s",
-                    "दूधसेतु: नमस्ते %s, %s रुपये %s को बकाया हैं. नकद या ऑनलाइन भुगतान करें: %s",
-                    "दूधसेतु: नमस्कार %s, %s रुपये %s यांना बाकी आहेत. रोख किंवा ऑनलाइन भरा: %s"),
+                    "GavranSetu: Namaste %s, Rs %s is pending for %s. Pay by cash or online: %s",
+                    "गावरानसेतु: नमस्ते %s, %s रुपये %s को बकाया हैं. नकद या ऑनलाइन भुगतान करें: %s",
+                    "गावरानसेतु: नमस्कार %s, %s रुपये %s यांना बाकी आहेत. रोख किंवा ऑनलाइन भरा: %s"),
             "PAYMENT_RECEIVED", lang(
-                    "DoodhSetu: Payment of Rs %s received by %s (%s). Balance due: Rs %s. Thank you!",
-                    "दूधसेतु: %s रुपये का भुगतान %s को मिला (%s). बाकी: %s रुपये. धन्यवाद!",
-                    "दूधसेतु: %s रुपये पेमेंट %s यांना मिळाले (%s). बाकी: %s रुपये. धन्यवाद!"),
+                    "GavranSetu: Payment of Rs %s received by %s (%s). Balance due: Rs %s. Thank you!",
+                    "गावरानसेतु: %s रुपये का भुगतान %s को मिला (%s). बाकी: %s रुपये. धन्यवाद!",
+                    "गावरानसेतु: %s रुपये पेमेंट %s यांना मिळाले (%s). बाकी: %s रुपये. धन्यवाद!"),
             "MONTHLY_BILL", lang(
-                    "DoodhSetu: Bill for %s from %s: Rs %s. Total due: Rs %s. Pay: %s",
-                    "दूधसेतु: %s का बिल, %s: %s रुपये. कुल बकाया: %s रुपये. भुगतान: %s",
-                    "दूधसेतु: %s चे बिल, %s: %s रुपये. एकूण बाकी: %s रुपये. पेमेंट: %s"),
+                    "GavranSetu: Bill for %s from %s: Rs %s. Total due: Rs %s. Pay: %s",
+                    "गावरानसेतु: %s का बिल, %s: %s रुपये. कुल बकाया: %s रुपये. भुगतान: %s",
+                    "गावरानसेतु: %s चे बिल, %s: %s रुपये. एकूण बाकी: %s रुपये. पेमेंट: %s"),
             "DELIVERY_DONE", lang(
-                    "DoodhSetu: Delivered today - %s x %s by %s. Rs %s added to your khata.",
-                    "दूधसेतु: आज डिलीवर - %s x %s, %s द्वारा. %s रुपये खाते में जुड़े.",
-                    "दूधसेतु: आज डिलिव्हरी - %s x %s, %s कडून. %s रुपये खात्यात जमा.")
+                    "GavranSetu: Delivered today - %s x %s by %s. Rs %s added to your khata.",
+                    "गावरानसेतु: आज डिलीवर - %s x %s, %s द्वारा. %s रुपये खाते में जुड़े.",
+                    "गावरानसेतु: आज डिलिव्हरी - %s x %s, %s कडून. %s रुपये खात्यात जमा.")
     );
 
     public NotificationService(SmsGateway sms, WhatsAppGateway whatsapp, NotificationLogRepository logs) {

@@ -5,7 +5,7 @@ import { I18nProvider } from "@/lib/i18n";
 import { Navbar } from "@/components/Navbar";
 
 export const metadata: Metadata = {
-  title: "DoodhSetu — GPS Milk & Farm-Fresh Marketplace",
+  title: "GavranSetu — Pune GPS Milk & Gavran Farm Marketplace",
   description: "Connect with verified local dairy farmers & gaushalas near you for fresh milk, ghee, paneer, eggs & more.",
 };
 

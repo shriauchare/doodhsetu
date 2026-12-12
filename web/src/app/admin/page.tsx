@@ -111,7 +111,7 @@ export default function AdminPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold text-gray-900">DoodhSetu Admin Panel</h1>
+        <h1 className="text-2xl font-extrabold text-gray-900">GavranSetu Admin Panel</h1>
         <div className="flex gap-2">
           <button
             onClick={() => runJob("/api/admin/jobs/generate-deliveries", "Generated deliveries")}

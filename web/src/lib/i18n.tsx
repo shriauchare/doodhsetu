@@ -5,7 +5,7 @@ import { Language } from "./types";
 
 const dict: Record<Language, Record<string, string>> = {
   EN: {
-    brand: "DoodhSetu",
+    brand: "GavranSetu",
     tagline: "Fresh milk & farm products from local dairies near you",
     findNearMe: "Use My GPS Location",
     searchPlaceholder: "Search farm, cow milk, ghee, eggs, chicken...",
@@ -25,7 +25,7 @@ const dict: Record<Language, Record<string, string>> = {
     startingAt: "From",
   },
   HI: {
-    brand: "दूधसेतु",
+    brand: "गावरानसेतु",
     tagline: "आपके पास के डेयरी और फार्म से ताज़ा दूध और उत्पाद",
     findNearMe: "मेरी GPS लोकेशन लें",
     searchPlaceholder: "फार्म, गाय का दूध, घी, अंडे, चिकन खोजें...",
@@ -45,7 +45,7 @@ const dict: Record<Language, Record<string, string>> = {
     startingAt: "शुरुआत",
   },
   MR: {
-    brand: "दूधसेतु",
+    brand: "गावरानसेतु",
     tagline: "तुमच्या जवळच्या गोशाळा व फार्ममधून ताजे दूध आणि उत्पादने",
     findNearMe: "माझे GPS लोकेशन घ्या",
     searchPlaceholder: "फार्म, गाईचे दूध, तूप, अंडी, चिकन शोधा...",

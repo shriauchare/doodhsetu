@@ -55,7 +55,7 @@ public class WhatsAppBotService {
         User user = users.findByPhone(phone).orElse(null);
         String reply;
         if (user == null) {
-            reply = "Namaste! Welcome to DoodhSetu. Download the app or visit https://doodhsetu.in to register with this mobile number.";
+            reply = "Namaste! Welcome to GavranSetu. Download the app or visit https://gavransetu.in to register with this mobile number.";
         } else {
             String cmd = text == null ? "" : text.trim().toLowerCase(Locale.ROOT);
             if (cmd.equals("1") || cmd.contains("pause") || cmd.contains("band") || cmd.contains("skip")) {
@@ -88,7 +88,7 @@ public class WhatsAppBotService {
     private String duesSummary(User user) {
         List<Object[]> rows = ledger.balancesForCustomer(user.getId());
         if (rows.isEmpty()) return "Your khata balance is Rs 0. No pending dues.";
-        StringBuilder sb = new StringBuilder("Your DoodhSetu Khata:\n");
+        StringBuilder sb = new StringBuilder("Your GavranSetu Khata:\n");
         BigDecimal total = BigDecimal.ZERO;
         for (Object[] r : rows) {
             Long pid = ((Number) r[0]).longValue();
@@ -97,7 +97,7 @@ public class WhatsAppBotService {
             String farm = providers.findById(pid).map(p -> p.getFarmName()).orElse("Provider #" + pid);
             sb.append("- ").append(farm).append(": Rs ").append(bal).append("\n");
         }
-        sb.append("Total due: Rs ").append(total).append("\nPay online at https://doodhsetu.in");
+        sb.append("Total due: Rs ").append(total).append("\nPay online at https://gavransetu.in");
         return sb.toString();
     }
 
@@ -117,7 +117,7 @@ public class WhatsAppBotService {
 
     private String menu(User user) {
         return """
-                Namaste %s! Welcome to DoodhSetu Bot.
+                Namaste %s! Welcome to GavranSetu Bot.
                 Reply with a number:
                 1 - Pause tomorrow's milk delivery
                 2 - Check my pending bill / khata

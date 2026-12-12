@@ -109,7 +109,7 @@ export default function CustomerPage() {
       });
       if (init.mock) {
         const ok = window.confirm(
-          `Mock Razorpay Checkout\n\nPay ₹${init.amount}?\n(Includes 2% platform commission ₹${init.platformFee} auto-split to DoodhSetu)`
+          `Mock Razorpay Checkout\n\nPay ₹${init.amount}?\n(Includes 2% platform commission ₹${init.platformFee} auto-split to GavranSetu)`
         );
         if (!ok) return;
         await api("/api/customer/payments/online/verify", {
@@ -426,7 +426,7 @@ export default function CustomerPage() {
             <div className="bg-white rounded-2xl border-2 border-brand-500 p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-lg font-extrabold text-brand-700">DoodhSetu Monthly Statement — {bill.month}</h3>
+                  <h3 className="text-lg font-extrabold text-brand-700">GavranSetu Monthly Statement — {bill.month}</h3>
                   <p className="text-xs text-gray-600">Provider: {bill.providerName} · Customer: {bill.customerName} (+91 {bill.customerPhone})</p>
                 </div>
                 <button onClick={() => window.print()} className="no-print px-3 py-1.5 rounded-xl bg-brand-500 text-white text-xs font-semibold">
@@ -448,7 +448,7 @@ export default function CustomerPage() {
       {tab === "WHATSAPP" && (
         <div className="bg-white rounded-2xl border p-5 space-y-4 max-w-xl">
           <div className="flex items-center gap-2 font-bold text-brand-700">
-            <MessageCircle className="w-5 h-5" /> DoodhSetu WhatsApp Bot (Live Simulator)
+            <MessageCircle className="w-5 h-5" /> GavranSetu WhatsApp Bot (Live Simulator)
           </div>
           <p className="text-xs text-gray-500">
             Test the official WhatsApp bot commands: send <strong>menu</strong>, <strong>1</strong> (pause tomorrow), <strong>2</strong> (bill/dues), or <strong>3</strong> (today&apos;s deliveries).
@@ -487,7 +487,7 @@ export default function CustomerPage() {
       {tab === "PROVIDER" && (
         <form onSubmit={becomeProvider} className="bg-white rounded-2xl border p-6 space-y-4 max-w-lg">
           <div className="flex items-center gap-2 font-bold text-lg text-brand-700">
-            <Store className="w-5 h-5" /> Register Your Dairy / Farm on DoodhSetu
+            <Store className="w-5 h-5" /> Register Your Dairy / Farm on GavranSetu
           </div>
           <input required value={farmName} onChange={(e) => setFarmName(e.target.value)} placeholder="Farm / Dairy Name" className="w-full border rounded-xl px-3 py-2 text-sm" />
           <input required value={farmAddress} onChange={(e) => setFarmAddress(e.target.value)} placeholder="Address" className="w-full border rounded-xl px-3 py-2 text-sm" />

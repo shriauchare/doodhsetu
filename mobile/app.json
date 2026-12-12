@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "DoodhSetu",
-    "slug": "doodhsetu",
+    "name": "GavranSetu",
+    "slug": "gavransetu",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/logo.jpg",
@@ -13,13 +13,13 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.doodhsetu.app",
+      "bundleIdentifier": "com.gavransetu.app",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "DoodhSetu uses your GPS location to show nearby milk and farm providers."
+        "NSLocationWhenInUseUsageDescription": "GavranSetu uses your GPS location to show nearby milk and gavran farm providers."
       }
     },
     "android": {
-      "package": "com.doodhsetu.app",
+      "package": "com.gavransetu.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/logo.jpg",
         "backgroundColor": "#2E7D32"
