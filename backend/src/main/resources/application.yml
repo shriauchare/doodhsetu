@@ -1,0 +1,79 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: doodhsetu-api
+  datasource:
+    url: ${DB_URL:jdbc:sqlserver://localhost:1433;databaseName=doodhsetu;encrypt=true;trustServerCertificate=true}
+    username: ${DB_USER:doodhsetu_app}
+    password: ${DB_PASSWORD:DoodhSetu@Dev2026}
+  jpa:
+    hibernate:
+      # 'update' is convenient for development. Use Flyway/Liquibase migrations before production.
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        # NVARCHAR columns so Hindi / Marathi text is stored correctly in SQL Server
+        use_nationalized_character_data: true
+        jdbc.time_zone: Asia/Kolkata
+  jackson:
+    time-zone: Asia/Kolkata
+    default-property-inclusion: non_null
+
+app:
+  timezone: Asia/Kolkata
+  jwt:
+    secret: ${JWT_SECRET:change-me-this-is-a-dev-only-secret-key-at-least-32-bytes-long!!}
+    expiry-days: 30
+  otp:
+    length: 6
+    expiry-minutes: 5
+    max-attempts: 5
+    max-per-hour: 5
+    # DEV ONLY: returns the OTP in the API response and accepts 123456 for demo users. Set false in production.
+    dev-mode: ${OTP_DEV_MODE:true}
+  commission:
+    # Platform fee on ONLINE payments: 2.00 => Rs 2 per Rs 100
+    online-percent: 2.00
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:8081,http://localhost:19006}
+  seed-demo-data: ${SEED_DEMO:true}
+  sms:
+    # log | msg91
+    provider: ${SMS_PROVIDER:log}
+    msg91-auth-key: ${MSG91_AUTH_KEY:}
+    msg91-sender-id: ${MSG91_SENDER:DDHSTU}
+    msg91-otp-template-id: ${MSG91_OTP_TEMPLATE:}
+    msg91-flow-template-id: ${MSG91_FLOW_TEMPLATE:}
+  whatsapp:
+    # log | meta
+    provider: ${WHATSAPP_PROVIDER:log}
+    meta-phone-number-id: ${WA_PHONE_NUMBER_ID:}
+    meta-access-token: ${WA_ACCESS_TOKEN:}
+    meta-verify-token: ${WA_VERIFY_TOKEN:doodhsetu-verify}
+  razorpay:
+    # mock | live
+    mode: ${RAZORPAY_MODE:mock}
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+
+logging:
+  level:
+    com.doodhsetu: INFO
+
+---
+# Quick local run without SQL Server:  mvn spring-boot:run -Dspring-boot.run.profiles=h2
+spring:
+  config:
+    activate:
+      on-profile: h2
+  datasource:
+    url: jdbc:h2:file:./data/doodhsetu;MODE=MSSQLServer;AUTO_SERVER=TRUE
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true

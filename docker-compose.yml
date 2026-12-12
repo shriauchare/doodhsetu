@@ -1,0 +1,45 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+      MSSQL_SA_PASSWORD: "${DB_PASSWORD:-DoodhSetu@Prod2026!}"
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    depends_on:
+      - sqlserver
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: "${DB_URL:-jdbc:sqlserver://sqlserver:1433;databaseName=master;encrypt=true;trustServerCertificate=true}"
+      DB_USER: "${DB_USER:-sa}"
+      DB_PASSWORD: "${DB_PASSWORD:-DoodhSetu@Prod2026!}"
+      JWT_SECRET: "${JWT_SECRET:-change-this-to-a-long-random-64-character-secret-key-in-production!!}"
+      OTP_DEV_MODE: "${OTP_DEV_MODE:-false}"
+      SEED_DEMO: "${SEED_DEMO:-false}"
+      CORS_ORIGINS: "${CORS_ORIGINS:-http://localhost:3000}"
+      SMS_PROVIDER: "${SMS_PROVIDER:-log}"
+      WHATSAPP_PROVIDER: "${WHATSAPP_PROVIDER:-log}"
+      RAZORPAY_MODE: "${RAZORPAY_MODE:-mock}"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_API_URL: "${NEXT_PUBLIC_API_URL:-http://localhost:8080}"
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+volumes:
+  mssql_data:

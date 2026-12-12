@@ -1,0 +1,25 @@
+# Java / Maven
+backend/target/
+backend/data/
+*.class
+*.jar
+*.war
+
+# Node / Next.js / Expo
+**/node_modules/
+web/.next/
+web/out/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+
+# Env & secrets
+.env
+**/.env
+**/.env.local
+!**/.env.example
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
