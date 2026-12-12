@@ -42,8 +42,20 @@ flowchart LR
 ### Web — Admin Panel (2% Revenue & Promo Banners)
 ![Admin Panel](./screenshots/06_web_admin_panel.png)
 
-### Mobile View (iPhone & Android)
-![Mobile Home View](./screenshots/07_mobile_home_view.png)
+### Mobile Application (Android & iPhone — React Native Expo)
+| Explore & Promo Carousel | Provider & Products |
+|---|---|
+| ![Mobile Explore](./screenshots/08_mobile_app_explore.png) | ![Mobile Provider](./screenshots/09_mobile_app_provider.png) |
+
+| Plan / Order Popup Modal | Cart & Final Submit |
+|---|---|
+| ![Mobile Plan Modal](./screenshots/10_mobile_app_plan_modal.png) | ![Mobile Cart Submit](./screenshots/11_mobile_app_cart_submit.png) |
+
+| My Plans & Next-Day Orders | Digital Khata & Pay Online |
+|---|---|
+| ![Mobile Plans](./screenshots/12_mobile_app_plans.png) | ![Mobile Khata](./screenshots/13_mobile_app_khata.png) |
+
+**Printable PDF Version:** [DoodhSetu_Project_Document.pdf](./DoodhSetu_Project_Document.pdf)
 
 ---
 

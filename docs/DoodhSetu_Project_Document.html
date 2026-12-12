@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>DoodhSetu — Complete Project Documentation</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #1a241b; line-height: 1.5; margin: 0; background: #fff; font-size: 11pt; }
+  .cover { background: linear-gradient(135deg, #2E7D32 0%, #1b4e1e 100%); color: #fff; padding: 28px 30px; border-radius: 16px; display: flex; align-items: center; gap: 22px; margin-bottom: 20px; }
+  .cover img { width: 92px; height: 92px; border-radius: 18px; border: 3px solid rgba(255,255,255,0.4); object-fit: cover; background: #fff; }
+  .cover h1 { margin: 0; font-size: 26pt; letter-spacing: -0.5px; }
+  .cover p { margin: 4px 0 0; opacity: 0.92; font-size: 11pt; }
+  .pills { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill { background: rgba(255,255,255,0.18); padding: 3px 10px; border-radius: 999px; font-size: 9pt; font-weight: 600; }
+  h2 { color: #1b4e1e; border-bottom: 2px solid #d6f0da; padding-bottom: 5px; margin: 22px 0 12px; font-size: 15pt; page-break-after: avoid; }
+  h3 { color: #2E7D32; margin: 14px 0 6px; font-size: 12pt; page-break-after: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 9.5pt; }
+  th, td { border: 1px solid #dcead9; padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #eef9f0; color: #1b4e1e; font-weight: 700; }
+  .shot-block { page-break-inside: avoid; margin: 12px 0 18px; }
+  .web-shot { width: 100%; border: 1px solid #d6e4d8; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+  .caption { font-size: 9.5pt; color: #4b5563; margin: 4px 0 8px; }
+  .mobile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px; }
+  .phone-card { border: 1px solid #dcead9; border-radius: 14px; padding: 10px; background: #f9fcf9; page-break-inside: avoid; text-align: center; }
+  .phone-card img { width: 100%; max-width: 245px; border-radius: 12px; border: 2px solid #1a241b; }
+  .phone-title { font-weight: 700; color: #1b4e1e; font-size: 10.5pt; margin-top: 8px; }
+  .phone-desc { font-size: 9pt; color: #555; margin-top: 2px; }
+  .page-break { page-break-before: always; }
+  .arch-box { background: #f7faf7; border: 1px solid #d6f0da; border-radius: 12px; padding: 14px; font-size: 9.5pt; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .kpi { background: #eef9f0; border-radius: 10px; padding: 10px 12px; }
+  .kpi strong { display: block; color: #1b4e1e; font-size: 10.5pt; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <img src="../web/public/logo.jpg" alt="DoodhSetu Logo" />
+  <div>
+    <h1>DoodhSetu</h1>
+    <p>GPS-Based Milk &amp; Farm-Fresh Marketplace — Web, Android &amp; iPhone Application</p>
+    <div class="pills">
+      <span class="pill">Java 17 · Spring Boot 3.4</span>
+      <span class="pill">SQL Server 2022</span>
+      <span class="pill">Next.js 15 Web</span>
+      <span class="pill">React Native Expo SDK 58</span>
+      <span class="pill">EN · हिंदी · मराठी</span>
+    </div>
+  </div>
+</div>
+
+<h2>1. Project Overview &amp; Architecture</h2>
+<p><strong>DoodhSetu</strong> ("Milk Bridge") connects local dairy farmers, gaushalas, and farm providers directly with nearby customers using GPS discovery. Customers can browse verified farms, inspect animal breeds (Gir cows, Murrah buffaloes, Gavran hens), subscribe to <strong>One-Day, Weekly, Monthly, or Yearly</strong> plans, place <strong>Next-Day Orders</strong> requiring provider confirmation, pause deliveries during vacations, track their <strong>Digital Khata</strong>, and pay via Cash or Online UPI/Card.</p>
+
+<div class="arch-box">
+  <strong>End-to-End Architecture:</strong> Web App (Next.js 15) &amp; Mobile App (React Native / Expo) &rarr; Spring Boot 3.4 REST API (JWT Auth, GPS Haversine Search, Stock Engine, Daily Scheduler) &rarr; Microsoft SQL Server 2022 (14 tables) + Razorpay Route (2% Auto-Split) + MSG91 DLT SMS + Meta WhatsApp Cloud API Bot + Local/Cloud Media Storage (<code>/uploads</code>).
+</div>
+
+<table>
+  <thead>
+    <tr><th>Layer</th><th>Technology</th><th>Key Responsibilities</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Backend API</strong></td><td>Java 17 · Spring Boot 3.4 · Spring Security · JPA</td><td>OTP+JWT auth, GPS provider search, plans, next-day orders, stock, khata, 2% payment split, scheduler</td></tr>
+    <tr><td><strong>Database</strong></td><td>Microsoft SQL Server 2022 Express</td><td>14 relational tables with Unicode <code>NVARCHAR</code> support for English, Hindi, and Marathi</td></tr>
+    <tr><td><strong>Web App</strong></td><td>Next.js 15 · React 19 · Tailwind CSS</td><td>Explore &amp; Promo Carousel, Provider Catalog, Customer Calendar/Khata, Provider &amp; Admin Panels</td></tr>
+    <tr><td><strong>Mobile App</strong></td><td>React Native · Expo SDK 58 · <code>expo-location</code></td><td>Android &amp; iOS native app with GPS, Promo Carousel, Plan/Order Popup Modal, and Cart Checkout</td></tr>
+    <tr><td><strong>Monetization</strong></td><td>Razorpay Route + Subscriptions + Banners</td><td>2% commission on online payments (₹2/₹100) + Provider monthly plans + Featured/Promo Banners</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Revenue Model &amp; Database Tables</h2>
+<div class="grid-2">
+  <div class="kpi">
+    <strong>Platform Monetization</strong>
+    • 2% auto-split on Online Payments via Razorpay Route<br/>
+    • Provider SaaS plan: Free up to 20 customers, then ₹199–₹499/mo<br/>
+    • Featured Farm Listings &amp; Promotional Carousel Banners
+  </div>
+  <div class="kpi">
+    <strong>SQL Server Schema (14 Tables)</strong>
+    <code>users</code>, <code>otp_codes</code>, <code>providers</code>, <code>animals</code>, <code>products</code>, <code>subscriptions</code>, <code>subscription_pauses</code>, <code>order_requests</code>, <code>deliveries</code>, <code>ledger_entries</code>, <code>payments</code>, <code>reviews</code>, <code>notification_logs</code>, <code>promo_banners</code>
+  </div>
+</div>
+
+<div class="page-break"></div>
+<h2>3. Web Application Screenshots</h2>
+
+<div class="shot-block">
+  <h3>3.1 Home — Promotional Banner Carousel &amp; GPS Discovery</h3>
+  <p class="caption">Auto-sliding Admin-managed promotional banners, GPS radius filter, visual category tiles, and nearby verified farms.</p>
+  <img class="web-shot" src="./screenshots/01_web_home.png" alt="Web Home" />
+</div>
+
+<div class="shot-block">
+  <h3>3.2 Nearby Verified Farms Grid</h3>
+  <p class="caption">Each provider card shows farm photo, verified badge, distance in km, animal breeds, product categories, and starting price.</p>
+  <img class="web-shot" src="./screenshots/02_web_farms_grid.png" alt="Web Farms Grid" />
+</div>
+
+<div class="page-break"></div>
+<div class="shot-block">
+  <h3>3.3 Provider Detail &amp; Product Catalog</h3>
+  <p class="caption">Farm details, FSSAI license, cow/animal counts, product studio photos, live tomorrow stock, and Choose Plan / Order 1 Day Before actions.</p>
+  <img class="web-shot" src="./screenshots/03_web_provider_detail.png" alt="Provider Detail" />
+</div>
+
+<div class="shot-block">
+  <h3>3.4 Customer Panel — Visual Monthly Milk Calendar</h3>
+  <p class="caption">Sun–Sat monthly delivery grid showing Delivered, Scheduled, and Skipped days alongside Pause/Vacation mode, Digital Khata, and WhatsApp Bot.</p>
+  <img class="web-shot" src="./screenshots/04_web_customer_calendar.png" alt="Customer Milk Calendar" />
+</div>
+
+<div class="page-break"></div>
+<div class="shot-block">
+  <h3>3.5 Provider Dashboard — Daily Delivery Sheet &amp; Stock</h3>
+  <p class="caption">Real-time KPIs (Today Stops, Pending Orders/Plans, Pending Dues), farm photo upload, Today's Delivery Sheet, Cash collection, and SMS/WhatsApp reminders.</p>
+  <img class="web-shot" src="./screenshots/05_web_provider_dashboard.png" alt="Provider Dashboard" />
+</div>
+
+<div class="shot-block">
+  <h3>3.6 Admin Panel — 2% Revenue &amp; Promotional Banners Manager</h3>
+  <p class="caption">Platform GMV, Our 2% Revenue KPI, provider KYC verification/featured toggles, Promotional Banners CRUD, and SMS/WhatsApp audit logs.</p>
+  <img class="web-shot" src="./screenshots/06_web_admin_panel.png" alt="Admin Panel" />
+</div>
+
+<div class="page-break"></div>
+<h2>4. Mobile Application Screenshots (Android &amp; iPhone — React Native Expo)</h2>
+<p class="caption">All screens below are captured live from the React Native Expo mobile app running against the Spring Boot + SQL Server backend.</p>
+
+<div class="mobile-grid">
+  <div class="phone-card">
+    <img src="./screenshots/08_mobile_app_explore.png" alt="Mobile Explore" />
+    <div class="phone-title">4.1 Mobile Explore &amp; Promo Carousel</div>
+    <div class="phone-desc">Swipeable promo banners, GPS location, search bar, visual icon category tiles, and nearby farm cards with photos.</div>
+  </div>
+  <div class="phone-card">
+    <img src="./screenshots/09_mobile_app_provider.png" alt="Mobile Provider Detail" />
+    <div class="phone-title">4.2 Farm &amp; Products Screen</div>
+    <div class="phone-desc">Farm banner, FSSAI details, product photos, tomorrow's live stock, Choose Plan &amp; Order Tomorrow buttons.</div>
+  </div>
+</div>
+
+<div class="page-break"></div>
+<div class="mobile-grid">
+  <div class="phone-card">
+    <img src="./screenshots/10_mobile_app_plan_modal.png" alt="Mobile Plan Modal" />
+    <div class="phone-title">4.3 Plan / Order Popup Modal</div>
+    <div class="phone-desc">Quantity stepper, 4 Plan cards (One-Day, Weekly, Monthly, Yearly) with live discounts, Date chips, Morning/Evening slot, Cash/Online &amp; Add to Cart.</div>
+  </div>
+  <div class="phone-card">
+    <img src="./screenshots/11_mobile_app_cart_submit.png" alt="Mobile Cart Modal" />
+    <div class="phone-title">4.4 Cart Review &amp; Final Submit</div>
+    <div class="phone-desc">Review multiple plans &amp; next-day orders, remove items, view estimated total, and submit all requests in 1 tap.</div>
+  </div>
+</div>
+
+<div class="page-break"></div>
+<div class="mobile-grid">
+  <div class="phone-card">
+    <img src="./screenshots/12_mobile_app_plans.png" alt="Mobile Plans Tab" />
+    <div class="phone-title">4.5 My Plans &amp; Next-Day Orders</div>
+    <div class="phone-desc">Active subscriptions with 1-tap "Pause Tomorrow" button and status tracking for next-day order requests.</div>
+  </div>
+  <div class="phone-card">
+    <img src="./screenshots/13_mobile_app_khata.png" alt="Mobile Khata Tab" />
+    <div class="phone-title">4.6 Digital Khata &amp; Online Payment</div>
+    <div class="phone-desc">Running balance per farm with 1-tap Online UPI/Card payment (automatic 2% Razorpay Route commission split).</div>
+  </div>
+</div>
+
+<h2>5. Repository, Demo Logins &amp; Deployment</h2>
+<table>
+  <tbody>
+    <tr><td><strong>GitHub Repository</strong></td><td>https://github.com/shriauchare/doodhsetu (with GitHub Actions CI, Docker Compose, Vercel &amp; Expo EAS configs)</td></tr>
+    <tr><td><strong>Demo OTP (Dev Mode)</strong></td><td><code>123456</code></td></tr>
+    <tr><td><strong>Demo Customer</strong></td><td><code>9822000010</code> (Aarav Kulkarni) &middot; <code>9822000011</code> (Priya Joshi)</td></tr>
+    <tr><td><strong>Demo Providers</strong></td><td><code>9822000001</code> (Sahyadri Gir Gaushala) &middot; <code>9822000002</code> (Patil Buffalo Dairy) &middot; <code>9822000003</code> (Deshmukh Country Farm)</td></tr>
+    <tr><td><strong>Demo Admin</strong></td><td><code>9000000001</code> (DoodhSetu Platform Owner)</td></tr>
+  </tbody>
+</table>
+
+</body>
+</html>
