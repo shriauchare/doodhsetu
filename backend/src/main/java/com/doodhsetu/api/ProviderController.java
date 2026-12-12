@@ -52,6 +52,11 @@ public class ProviderController {
         return providers.update(CurrentUser.id(), req);
     }
 
+    @PatchMapping("/profile/photo")
+    public ProviderDetail updateFarmPhoto(@RequestBody Map<String, String> body) {
+        return providers.updateFarmPhoto(CurrentUser.id(), body.get("photoUrl"));
+    }
+
     // ---- Animals (cow, buffalo, hen, etc.) ----
     @PostMapping("/animals")
     public AnimalDto addAnimal(@Valid @RequestBody AnimalRequest req) {

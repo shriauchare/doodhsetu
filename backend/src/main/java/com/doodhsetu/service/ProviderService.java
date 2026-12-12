@@ -65,6 +65,13 @@ public class ProviderService {
         return detail(providers.save(p), null, null);
     }
 
+    @Transactional
+    public ProviderDetail updateFarmPhoto(Long userId, String photoUrl) {
+        Provider p = mine(userId);
+        p.setPhotoUrl(photoUrl);
+        return detail(providers.save(p), null, null);
+    }
+
     private void apply(Provider p, ProviderRequest r) {
         p.setFarmName(r.farmName());
         p.setDescription(r.description());

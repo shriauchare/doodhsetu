@@ -40,4 +40,7 @@ public class User extends BaseEntity {
     @Column(length = 12)
     private String referralCode;
     private Long referredBy;
+
+    @Column(length = 500)
+    private String photoUrl;
 }

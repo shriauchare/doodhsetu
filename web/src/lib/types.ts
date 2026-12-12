@@ -20,6 +20,7 @@ export interface UserDto {
   longitude?: number;
   whatsappOptIn: boolean;
   referralCode?: string;
+  photoUrl?: string;
 }
 
 export interface AuthResponse {

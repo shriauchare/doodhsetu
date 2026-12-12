@@ -22,6 +22,7 @@ interface User {
   name?: string;
   role: "CUSTOMER" | "PROVIDER" | "ADMIN";
   address?: string;
+  photoUrl?: string;
 }
 
 interface ProviderSummary {
@@ -34,6 +35,7 @@ interface ProviderSummary {
   deliversToYou: boolean;
   ratingAvg: number;
   verified: boolean;
+  photoUrl?: string;
   animals: string[];
   startingPrice?: number;
 }
@@ -58,6 +60,7 @@ interface ProviderDetail {
   address?: string;
   phone: string;
   fssaiNumber?: string;
+  photoUrl?: string;
   animals: { id: number; type: string; breed?: string; count: number }[];
   products: Product[];
 }
@@ -276,6 +279,7 @@ export default function App() {
             <Text style={s.sectionTitle}>Nearby Milk & Farm Providers ({providers.length})</Text>
             {providers.map((p) => (
               <TouchableOpacity key={p.id} style={s.card} onPress={() => openProvider(p.id)}>
+                {p.photoUrl && <Image source={{ uri: mediaUrl(p.photoUrl) }} style={s.farmBanner} />}
                 <View style={s.rowBetween}>
                   <Text style={s.cardTitle}>{p.farmName}</Text>
                   <Text style={s.badge}>{p.distanceKm} km</Text>
@@ -298,6 +302,7 @@ export default function App() {
               <Text style={s.link}>← Back to Providers</Text>
             </TouchableOpacity>
             <View style={s.card}>
+              {selectedProvider.photoUrl && <Image source={{ uri: mediaUrl(selectedProvider.photoUrl) }} style={s.farmBanner} />}
               <Text style={s.cardTitle}>{selectedProvider.farmName}</Text>
               <Text style={s.muted}>{selectedProvider.description}</Text>
               <Text style={s.muted}>Phone: +91 {selectedProvider.phone} {selectedProvider.fssaiNumber ? `· FSSAI ${selectedProvider.fssaiNumber}` : ""}</Text>
@@ -428,7 +433,8 @@ export default function App() {
         {tab === "ACCOUNT" && (
           <View style={s.card}>
             {user ? (
-              <View style={{ gap: 8 }}>
+              <View style={{ gap: 8, alignItems: "center" }}>
+                {user.photoUrl && <Image source={{ uri: mediaUrl(user.photoUrl) }} style={s.avatar} />}
                 <Text style={s.cardTitle}>{user.name || user.phone}</Text>
                 <Text style={s.muted}>+91 {user.phone} · Role: {user.role}</Text>
                 <TouchableOpacity style={s.outlineBtn} onPress={logout}>
@@ -473,6 +479,8 @@ const s = StyleSheet.create({
   brandRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   logo: { width: 40, height: 40, borderRadius: 10 },
   prodImg: { width: 72, height: 72, borderRadius: 12, backgroundColor: "#eef9f0" },
+  farmBanner: { width: "100%", height: 130, borderRadius: 12, marginBottom: 10, backgroundColor: "#eef9f0" },
+  avatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: "#eef9f0" },
   brandTitle: { fontSize: 18, fontWeight: "800", color: "#1b4e1e" },
   brandSub: { fontSize: 11, color: "#666" },
   gpsBtn: { backgroundColor: "#eef9f0", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 },

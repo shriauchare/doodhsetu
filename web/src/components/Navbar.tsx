@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
+import { mediaUrl } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { Language } from "@/lib/types";
 import { LogOut, Store, ShieldCheck, User as UserIcon } from "lucide-react";
@@ -64,17 +65,26 @@ export function Navbar() {
           </select>
 
           {user ? (
-            <button
-              onClick={() => {
-                logout();
-                router.push("/");
-              }}
-              className="flex items-center gap-1 text-sm px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-red-50 hover:text-red-700"
-              title={`${user.name || user.phone} (${user.role})`}
-            >
-              <LogOut className="w-4 h-4" />
-              <span className="hidden sm:inline">{t("logout")}</span>
-            </button>
+            <div className="flex items-center gap-2">
+              {user.photoUrl && (
+                <img
+                  src={mediaUrl(user.photoUrl)}
+                  alt={user.name || user.phone}
+                  className="w-8 h-8 rounded-full object-cover border border-green-200"
+                />
+              )}
+              <button
+                onClick={() => {
+                  logout();
+                  router.push("/");
+                }}
+                className="flex items-center gap-1 text-sm px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-red-50 hover:text-red-700"
+                title={`${user.name || user.phone} (${user.role})`}
+              >
+                <LogOut className="w-4 h-4" />
+                <span className="hidden sm:inline">{t("logout")}</span>
+              </button>
+            </div>
           ) : (
             <Link
               href="/login"

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { api } from "@/lib/api";
+import { api, mediaUrl, uploadImage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import {
   AuthResponse,
@@ -19,7 +19,7 @@ import { Calendar, CreditCard, MessageCircle, PauseCircle, Printer, Store } from
 type Tab = "PLANS" | "ORDERS" | "CALENDAR" | "KHATA" | "WHATSAPP" | "PROVIDER";
 
 export default function CustomerPage() {
-  const { user, loading: authLoading, saveAuth } = useAuth();
+  const { user, loading: authLoading, saveAuth, refresh } = useAuth();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("PLANS");
   const [subs, setSubs] = useState<SubscriptionDto[]>([]);
@@ -166,17 +166,39 @@ export default function CustomerPage() {
     }
   };
 
+  const changeAvatar = async (file?: File) => {
+    if (!file) return;
+    setErr("");
+    try {
+      const url = await uploadImage(file);
+      await api("/api/me/photo", { method: "PATCH", body: JSON.stringify({ photoUrl: url }) });
+      await refresh();
+      setMsg("Profile photo updated!");
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Could not upload photo");
+    }
+  };
+
   if (authLoading || !user) return <div className="p-8 text-center text-gray-500">Loading...</div>;
 
   return (
     <div className="space-y-5">
-      <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Namaste, {user.name || user.phone}</h1>
-          <p className="text-xs text-gray-500">
-            Mobile: +91 {user.phone} · Referral code: <strong>{user.referralCode}</strong>
-          </p>
+      <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3.5">
+          {user.photoUrl && (
+            <img src={mediaUrl(user.photoUrl)} alt={user.name || user.phone} className="w-14 h-14 rounded-full object-cover border-2 border-brand-500" />
+          )}
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Namaste, {user.name || user.phone}</h1>
+            <p className="text-xs text-gray-500">
+              Mobile: +91 {user.phone} · Referral code: <strong>{user.referralCode}</strong>
+            </p>
+          </div>
         </div>
+        <label className="cursor-pointer self-start sm:self-auto px-3.5 py-2 rounded-xl border border-green-200 bg-white hover:bg-green-50 text-brand-700 text-xs font-semibold">
+          Change Profile Photo
+          <input type="file" accept="image/*" className="hidden" onChange={(e) => changeAvatar(e.target.files?.[0])} />
+        </label>
       </div>
 
       {msg && <div className="no-print p-3 rounded-xl bg-green-50 border border-green-200 text-brand-700 text-sm">{msg}</div>}

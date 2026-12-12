@@ -160,7 +160,15 @@ export default function ProviderDetailPage() {
       {/* Farm Header */}
       <section className="bg-white rounded-2xl border border-green-100 p-6 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-          <div className="space-y-1.5">
+          <div className="flex flex-col sm:flex-row items-start gap-4">
+            {provider.photoUrl && (
+              <img
+                src={mediaUrl(provider.photoUrl)}
+                alt={provider.farmName}
+                className="w-28 h-28 rounded-2xl object-cover border border-green-100 shrink-0"
+              />
+            )}
+            <div className="space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">{provider.farmName}</h1>
               {provider.verified && (
@@ -175,6 +183,7 @@ export default function ProviderDetailPage() {
               <span className="flex items-center gap-1"><Phone className="w-3.5 h-3.5 text-brand-500" /> +91 {provider.phone}</span>
               <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5 text-brand-500" /> Order cutoff: {provider.orderCutoffTime || "20:00"}</span>
               {provider.fssaiNumber && <span>FSSAI: <strong>{provider.fssaiNumber}</strong></span>}
+            </div>
             </div>
           </div>
           <div className="flex items-center gap-3">

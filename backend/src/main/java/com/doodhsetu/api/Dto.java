@@ -23,10 +23,10 @@ public final class Dto {
     public record AuthResponse(String token, UserDto user, boolean newUser, Long providerId) {}
 
     public record UserDto(Long id, String phone, String name, Role role, Language language, String address,
-                          Double latitude, Double longitude, boolean whatsappOptIn, String referralCode) {}
+                          Double latitude, Double longitude, boolean whatsappOptIn, String referralCode, String photoUrl) {}
 
     public record UpdateProfile(@Size(max = 120) String name, Language language, @Size(max = 400) String address,
-                                Double latitude, Double longitude, Boolean whatsappOptIn) {}
+                                Double latitude, Double longitude, Boolean whatsappOptIn, String photoUrl) {}
 
     // ---------- Provider ----------
     public record ProviderRequest(@NotBlank @Size(max = 150) String farmName, @Size(max = 2000) String description,

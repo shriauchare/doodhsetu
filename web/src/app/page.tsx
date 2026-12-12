@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { api } from "@/lib/api";
+import { api, mediaUrl } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { CATEGORIES, ProductCategory, ProviderSummary } from "@/lib/types";
 import { MapPin, Search, Star, CheckCircle2, Navigation, Sparkles } from "lucide-react";
@@ -169,9 +169,17 @@ export default function HomePage() {
           {providers.map((p) => (
             <div
               key={p.id}
-              className="bg-white rounded-2xl border border-green-100 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between gap-4"
+              className="bg-white rounded-2xl border border-green-100 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between"
             >
-              <div className="space-y-2.5">
+              <div>
+                {p.photoUrl && (
+                  <img
+                    src={mediaUrl(p.photoUrl)}
+                    alt={p.farmName}
+                    className="w-full h-40 object-cover bg-green-50"
+                  />
+                )}
+                <div className="p-5 space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-1.5 flex-wrap">
@@ -227,9 +235,10 @@ export default function HomePage() {
                     </span>
                   ))}
                 </div>
+                </div>
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-gray-100">
+              <div className="flex items-center justify-between px-5 py-3 border-t border-gray-100">
                 <a
                   href={`https://www.google.com/maps?q=${p.latitude},${p.longitude}`}
                   target="_blank"

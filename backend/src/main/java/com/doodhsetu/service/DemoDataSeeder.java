@@ -236,6 +236,22 @@ public class DemoDataSeeder implements CommandLineRunner {
                 products.save(p);
             }
         }
+        for (Provider p : providers.findAll()) {
+            if (p.getPhotoUrl() == null || p.getPhotoUrl().isBlank()) {
+                String n = p.getFarmName() == null ? "" : p.getFarmName().toLowerCase();
+                if (n.contains("buffalo")) p.setPhotoUrl("/uploads/demo/farm2.jpg");
+                else if (n.contains("country") || n.contains("deshmukh")) p.setPhotoUrl("/uploads/demo/farm3.jpg");
+                else p.setPhotoUrl("/uploads/demo/farm1.jpg");
+                providers.save(p);
+            }
+        }
+        for (User u : users.findAll()) {
+            if (u.getPhotoUrl() == null || u.getPhotoUrl().isBlank()) {
+                if ("9822000011".equals(u.getPhone())) u.setPhotoUrl("/uploads/demo/avatar2.svg");
+                else u.setPhotoUrl("/uploads/demo/avatar1.svg");
+                users.save(u);
+            }
+        }
     }
 
     private static String defaultPhotoFor(ProductCategory cat) {

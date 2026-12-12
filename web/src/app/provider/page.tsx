@@ -208,15 +208,37 @@ export default function ProviderPage() {
     setMsg("SMS + WhatsApp payment reminder sent!");
   };
 
+  const changeFarmPhoto = async (file?: File) => {
+    if (!file) return;
+    setErr("");
+    try {
+      const url = await uploadImage(file);
+      await api("/api/provider/profile/photo", { method: "PATCH", body: JSON.stringify({ photoUrl: url }) });
+      setMsg("Farm photo updated!");
+      loadAll();
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Could not upload farm photo");
+    }
+  };
+
   if (authLoading || !dash) return <div className="p-8 text-center text-gray-500">Loading provider dashboard...</div>;
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-extrabold text-gray-900">{dash.farmName}</h1>
-          <p className="text-xs text-gray-500">{profile?.address}, {profile?.city} · Radius {profile?.deliveryRadiusKm} km</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3.5">
+          {profile?.photoUrl && (
+            <img src={mediaUrl(profile.photoUrl)} alt={dash.farmName} className="w-16 h-16 rounded-2xl object-cover border border-green-200" />
+          )}
+          <div>
+            <h1 className="text-2xl font-extrabold text-gray-900">{dash.farmName}</h1>
+            <p className="text-xs text-gray-500">{profile?.address}, {profile?.city} · Radius {profile?.deliveryRadiusKm} km</p>
+          </div>
         </div>
+        <label className="cursor-pointer self-start sm:self-auto px-3.5 py-2 rounded-xl border border-green-200 bg-white hover:bg-green-50 text-brand-700 text-xs font-semibold">
+          Change Farm Photo
+          <input type="file" accept="image/*" className="hidden" onChange={(e) => changeFarmPhoto(e.target.files?.[0])} />
+        </label>
       </div>
 
       {/* KPIs */}

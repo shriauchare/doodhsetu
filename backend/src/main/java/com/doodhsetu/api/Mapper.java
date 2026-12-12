@@ -14,7 +14,7 @@ public final class Mapper {
 
     public static UserDto user(User u) {
         return new UserDto(u.getId(), u.getPhone(), u.getName(), u.getRole(), u.getLanguage(), u.getAddress(),
-                u.getLatitude(), u.getLongitude(), u.isWhatsappOptIn(), u.getReferralCode());
+                u.getLatitude(), u.getLongitude(), u.isWhatsappOptIn(), u.getReferralCode(), u.getPhotoUrl());
     }
 
     public static AnimalDto animal(Animal a) {

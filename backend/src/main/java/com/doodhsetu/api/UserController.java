@@ -40,6 +40,15 @@ public class UserController {
         if (req.latitude() != null) u.setLatitude(req.latitude());
         if (req.longitude() != null) u.setLongitude(req.longitude());
         if (req.whatsappOptIn() != null) u.setWhatsappOptIn(req.whatsappOptIn());
+        if (req.photoUrl() != null) u.setPhotoUrl(req.photoUrl());
+        return Mapper.user(users.save(u));
+    }
+
+    @PatchMapping("/photo")
+    @Transactional
+    public UserDto updatePhoto(@RequestBody java.util.Map<String, String> body) {
+        User u = users.findById(CurrentUser.id()).orElseThrow(() -> Errors.notFound("User"));
+        u.setPhotoUrl(body.get("photoUrl"));
         return Mapper.user(users.save(u));
     }
 
